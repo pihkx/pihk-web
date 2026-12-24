@@ -13,6 +13,13 @@ export const zelle = (inhalt: string | number, klasse = ''): string => `<span cl
 export const ablesen = (zeilen: [string, number, number, string][]): string =>
   zeilen.map(([name, exakt, wert, n]) => zelle(name) + zelle(`${komma(exakt)} gerundet`, 'leise') + `<b>${wert}</b>` + zelle(n)).join('');
 
+// Kennzeichnet, ob eine Simulation von den eingetragenen Punkten abweicht
+export function kennzeichne(hinweisId: string, knopfId: string, weichtAb: boolean, eingetragen: string): void {
+  $(hinweisId).textContent = weichtAb ? `Nur simuliert. Eingetragen: ${eingetragen}.` : 'Entspricht den eingetragenen Punkten.';
+  $(hinweisId).classList.toggle('weichtab', weichtAb);
+  $(knopfId).hidden = !weichtAb;
+}
+
 // Beschriftung 0, 10, … 100
 export const achse = (stil: (v: number) => string): string =>
   Array.from({ length: 11 }, (_, i) => `<span style="${stil(i * 10)}">${i * 10}</span>`).join('');

@@ -2,8 +2,8 @@
 import type { Note } from './regeln';
 import { REGELN } from './regeln';
 import { flaeche, mepSpanne, note, praesAbMitMep, rechne, zone, type Eingabe, type Flaeche, type MepBereich, type Zone } from './rechner';
-import { KURZ, type Antwort } from './antwort';
-import { $, ablesen, achse, spanne } from './seite';
+import { eingetragen, KURZ, type Antwort } from './antwort';
+import { $, ablesen, achse, kennzeichne, spanne } from './seite';
 
 const ZONEN: Record<Zone, [farbe: string, text: string]> = {
   ohneMep: ['#5cc3a0', 'bestanden ohne MEP'],
@@ -15,7 +15,7 @@ const NOTENFARBE: Record<Note, string> = {
   'sehr gut': '#5cc3a0', gut: '#8edabf', befriedigend: '#c3df9f', ausreichend: '#f7d08c', mangelhaft: '#e88f70', ungenügend: '#e06d6c',
 };
 
-let stand: { e: Eingabe; bereich: MepBereich; f: Flaeche } | null = null;
+let stand: { a: Antwort; e: Eingabe; bereich: MepBereich; f: Flaeche } | null = null;
 let praes: number | null = null;
 let mep: number | null = null;
 
@@ -28,13 +28,13 @@ const mepGilt = (z: Zone): boolean => z === 'mitMep' || z === 'mepReichtNicht';
 export function zeigeKarte(a: Antwort, bereich: MepBereich): void {
   const { e, praesOffen, karten } = a.basis!;
   const f = flaeche(e, bereich);
-  stand = { e, bereich, f };
-  const eingetragen = a.mep?.bereich === bereich ? a.mep.punkte : null;
+  stand = { a, e, bereich, f };
+  const abgelegt = a.mep?.bereich === bereich ? a.mep.punkte : null;
   if (praes === null) {
-    praes = praesOffen ? (eingetragen === null ? -1 : praesAbMitMep(e, bereich, eingetragen)) : e.praes;
+    praes = praesOffen ? (abgelegt === null ? -1 : praesAbMitMep(e, bereich, abgelegt)) : e.praes;
     if (praes < 0) praes = mepSpanne(e, bereich)![0];
   }
-  mep ??= eingetragen ?? (f.mepAb[praes]! >= 0 ? f.mepAb[praes]! : 50);
+  mep ??= abgelegt ?? (f.mepAb[praes]! >= 0 ? f.mepAb[praes]! : 50);
 
   maleBild(e, bereich, f);
   $('ytitel').textContent = `Punkte MEP in ${KURZ[bereich]}`;
@@ -102,7 +102,7 @@ function zeigeTabelle(e: Eingabe, karten: MepBereich[], ohneAb: number): void {
 
 function zeigeKreuz(): void {
   if (!stand || praes === null || mep === null) return;
-  const { e, bereich, f } = stand;
+  const { a, e, bereich, f } = stand;
   const name = KURZ[bereich];
   const z = zone(f, praes, mep);
   const r = rechne({ ...e, praes }, mepGilt(z) ? bereich : null, mep);
@@ -112,6 +112,8 @@ function zeigeKreuz(): void {
   $('rp').value = $('wp').textContent = String(praes);
   $('rm').value = $('wm').textContent = String(mep);
   $('kartenkopf').textContent = `Präsentation ${praes}, MEP ${mep}: ${r.bestanden ? 'bestanden' : 'nicht bestanden'}`;
+  const mepWieEingetragen = !mepGilt(z) || (a.mep?.bereich === bereich && a.mep.punkte === mep);
+  kennzeichne('kartenhinweis', 'kartenimm', a.basis!.praesOffen || praes !== e.praes || !mepWieEingetragen, eingetragen(a));
 
   const mitDieserMep = praesAbMitMep(e, bereich, mep);
   $('kartentext').innerHTML = [

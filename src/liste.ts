@@ -3,6 +3,7 @@ import { beantworte, FELDER, FELDNAME, leereTexte, liesZahl, type Status, type T
 import { version } from '../package.json';
 import type { Fachrichtung } from './regeln';
 import { dateiname, liesPruefling, schreibePruefling, type Prueflingsdatei, type Speicherbar } from './pruefling';
+import { schreibe, type Datei } from './dateien';
 import { MEP_BEREICHE } from './rechner';
 import { $ } from './seite';
 
@@ -15,6 +16,7 @@ export interface Eintrag {
   texte: Texte; // aktueller Stand der Eingaben
   angaben: Pick<Prueflingsdatei, 'mep' | 'nullen' | 'wiederholung' | 'roh'>; // aus der Datei
   gesichert: string; // Stand beim Laden oder letzten Speichern
+  zugriff?: FileSystemFileHandle; // nur Chrome und Edge: Datei zum Überschreiben
 }
 
 export const liste: Eintrag[] = [];
@@ -50,17 +52,17 @@ export function entferne(i: number): void {
 }
 
 // Nimmt Dateien auf; liefert Meldungen und den ersten neuen Eintrag (-1: keiner)
-export function nimmAuf(dateien: { name: string; inhalt: string }[]): { meldungen: string[]; erster: number } {
+export function nimmAuf(dateien: Datei[]): { meldungen: string[]; erster: number } {
   const meldungen: string[] = [];
   let erster = -1;
-  for (const { name: datei, inhalt } of dateien) {
+  for (const { name: datei, inhalt, zugriff } of dateien) {
     if (liste.some((x) => x.datei === datei)) {
       meldungen.push(`${datei}: schon in der Liste, vorhandene Eingaben bleiben.`);
       continue;
     }
     try {
       const p = liesPruefling(inhalt);
-      const eintrag: Eintrag = { datei, name: p.name, nummer: p.nummer, datum: p.datum, fach: p.fach, texte: alsTexte(p), angaben: p, gesichert: '' };
+      const eintrag: Eintrag = { datei, name: p.name, nummer: p.nummer, datum: p.datum, fach: p.fach, texte: alsTexte(p), angaben: p, gesichert: '', zugriff };
       eintrag.gesichert = stand(eintrag);
       liste.push(eintrag);
       if (erster < 0) erster = liste.length - 1;
@@ -86,24 +88,25 @@ export function speicherbar(p: Eintrag): Speicherbar {
   return { fach: p.fach, punkte, mep, name: p.name.trim(), nummer: p.nummer.trim(), datum: p.datum, roh: p.angaben.roh };
 }
 
-// Speichert über den Download des Browsers; Rückgabe: Meldung
-export function speichere(p: Eintrag): string {
+// Speichert den Prüfling; Rückgabe: Meldung
+export async function speichere(p: Eintrag): Promise<string> {
   if (!p.name.trim() && !p.nummer.trim()) return 'Nicht gespeichert. Bitte Name oder Prüflingsnummer eintragen.';
-  let inhalt: string;
+  const name = p.datei || dateiname({ name: p.name, nummer: p.nummer, datum: p.datum });
   try {
-    inhalt = schreibePruefling(speicherbar(p), version);
+    const inhalt = schreibePruefling(speicherbar(p), version);
+    const gespeichert = stand(p); // was währenddessen getippt wird, gilt weiter als ungespeichert
+    const e = await schreibe(name, inhalt, p.zugriff);
+    if (e.art === 'abgebrochen') return 'Nicht gespeichert.';
+    p.gesichert = gespeichert;
+    p.datei = name;
+    if (e.art === 'download') return `${name} an den Browser übergeben, normalerweise im Ordner „Downloads“.`;
+    p.zugriff = e.zugriff;
+    p.datei = e.zugriff.name;
+    return `${p.datei} gespeichert. Weiteres Speichern überschreibt diese Datei.`;
   } catch (fehler) {
-    return fehler instanceof Error ? fehler.message : String(fehler);
+    const text = fehler instanceof Error ? fehler.message : String(fehler);
+    return text.startsWith('Nicht gespeichert') ? text : `Nicht gespeichert: ${text}`;
   }
-  p.datei ||= dateiname({ name: p.name, nummer: p.nummer, datum: p.datum });
-  const adresse = URL.createObjectURL(new Blob([inhalt], { type: 'application/json' }));
-  const verweis = document.createElement('a');
-  verweis.href = adresse;
-  verweis.download = p.datei;
-  verweis.click();
-  setTimeout(() => URL.revokeObjectURL(adresse), 10_000);
-  p.gesichert = stand(p);
-  return `${p.datei} an den Browser übergeben, normalerweise im Ordner „Downloads“.`;
 }
 
 export function zeigeListe(aktuell: number): void {
@@ -132,6 +135,6 @@ export function zeigeListe(aktuell: number): void {
   $('angaben').textContent = [
     a?.wiederholung && `Wiederholungsprüfung${a.wiederholung.length ? `, übernommen: ${a.wiederholung.join(', ')}` : ''}`,
     a && a.nullen.length > 0 && `In der Datei 0 Punkte, hier als offen gelesen: ${a.nullen.join(', ')}`,
-    ungesichert() && '* noch nicht gespeichert',
+    ungesichert() && '* noch nicht als Datei gespeichert',
   ].filter(Boolean).join(' · ');
 }

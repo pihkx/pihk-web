@@ -1,4 +1,5 @@
-import { defineConfig, type Plugin } from 'vite';
+import type { Plugin } from 'vite';
+import { defineConfig } from 'vitest/config';
 
 // Sperrt in der gebauten Seite jede Verbindung nach draußen: Selbst ein Fehler
 // im Programm könnte keine Prüflingsdaten verschicken.
@@ -23,4 +24,5 @@ export default defineConfig({
   base: './',
   plugins: [sperre],
   build: { assetsInlineLimit: 0 },
+  test: { css: true }, // ein Test liest style.css
 });

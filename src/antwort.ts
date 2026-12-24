@@ -86,6 +86,12 @@ export function beantworte(texte: Texte): Antwort {
   return a;
 }
 
+// "Präsentation 50, keine MEP": worauf Antwort und Rechenweg beruhen
+export function eingetragen(a: Antwort): string {
+  const praes = !a.basis || a.basis.praesOffen ? 'Präsentation offen' : `Präsentation ${a.basis.e.praes}`;
+  return `${praes}, ${a.mep ? `MEP ${a.mep.punkte} in ${KURZ[a.mep.bereich]}` : 'keine MEP'}`;
+}
+
 // Präsentation noch offen: Wie viele Punkte braucht er denn?
 function ohnePraesentation(a: Antwort, e: Eingabe, ohneAb: number, karten: MepBereich[]): void {
   if (a.mep && karten.includes(a.mep.bereich)) {

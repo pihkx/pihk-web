@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { beantworte, FELDER, leereTexte, type Antwort } from './antwort';
+import { beantworte, eingetragen, FELDER, leereTexte, type Antwort } from './antwort';
 import type { MepBereich } from './rechner';
+import stil from './style.css?raw';
 
 function frage(punkte: string, mep?: [MepBereich, string]): Antwort {
   const t = leereTexte();
@@ -27,9 +28,24 @@ describe('Antwort', () => {
     expect(a).toMatchObject({ status: 'bestanden', mepZaehlt: false });
     expect(a.hinweis).toContain('nicht eingerechnet');
   });
+  it('nennt, worauf der Rechenweg beruht', () => {
+    expect(eingetragen(frage('34 54 50 34 46 51'))).toBe('Präsentation 50, keine MEP');
+    expect(eingetragen(frage('34 54 - 34 46 51', ['t23', '76']))).toBe('Präsentation offen, MEP 76 in T23');
+  });
   it('fehlende und falsche Eingaben', () => {
     expect(frage('48 50 - 45 - -').satz).toBe('Noch 2 Punktzahlen fehlen');
     expect(frage('101 50 48 45 52 51').satz).toBe('Bitte Eingabe prüfen');
     expect(frage('4x 50 48 45 52 51').ergebnis).toBeNull();
+  });
+});
+
+describe('Farbe des Antwortbands', () => {
+  it.each([
+    ['48 50 60 45 52 51', 'bestanden'],
+    ['48 50 48 45 52 51', 'mep'],
+    ['34 54 50 34 46 51', 'nicht'],
+  ])('%s: %s hat eine Farbregel', (punkte, status) => {
+    expect(frage(punkte).status).toBe(status);
+    expect(stil).toMatch(new RegExp(`#antwort\\[data-s=['"]${status}['"]\\]`));
   });
 });

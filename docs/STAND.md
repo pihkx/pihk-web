@@ -1,6 +1,10 @@
 # Stand
 
-24.12.2026, Version 0.2.0: Prüflinge anlegen und als Datei speichern.
+24.12.2026, Version 0.3.0: Speichern überschreibt dieselbe Datei (Chrome, Edge), Neuladen löscht nichts mehr.
+
+0.2.1: Simulation und eingetragene Punkte deutlich unterschieden.
+
+0.2.0: Prüflinge anlegen und als Datei speichern.
 
 0.1.0: Gerüst aus dem Entwurf der Hauptseite.
 
@@ -10,7 +14,8 @@
 - Referenz: PIHKX 1.5.0, Commit 69657b1.
 - Eine 0 in einer PIHKX-Datei gilt als „offen“, weil PIHKX nicht eingetragene Punkte als 0 speichert. PIHK-Web schreibt für offene Punkte `null` (PIHKX liest das als 0), eine 0 aus PIHK-Web ist eine echte 0.
 - Gespeichert wird im Dateiformat 1 von PIHKX. Unbekannte Angaben (Ausschuss, Prüfer, Prüfungszeit, Wiederholung) bleiben erhalten.
-- Speichern geht über den Download des Browsers. Er überschreibt vorhandene Dateien meist nicht, sondern hängt eine Nummer an.
+- Speichern: Chrome und Edge überschreiben dieselbe Datei (File System Access API). Safari und Firefox lehnen diese Schnittstelle ab, dort bleibt nur der Download, der meist eine Nummer anhängt.
+- Eingaben werden je Browser-Tab gemerkt (`sessionStorage`), also auch Namen. Mit dem Schließen des Tabs verwirft der Browser sie. Dauerhaft liegt nichts im Browser.
 - Ist schon ohne MEP bestanden, wird eine abgelegte MEP nicht eingerechnet (wie PIHKX).
 - Die gebaute Seite verbietet dem Browser jede Verbindung nach draußen (Content-Security-Policy in `vite.config.ts`).
 - Beispiele sind nur bei `npm run dev` sichtbar.

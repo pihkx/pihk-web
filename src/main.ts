@@ -1,11 +1,13 @@
 // Oberfläche: Eingaben lesen, Antwort zeigen, Bedienung
 import { FACHRICHTUNGEN, type Fachrichtung } from './regeln';
 import { MEP_BEREICHE, mepAb, mepSpanne, note, type MepBereich } from './rechner';
-import { beantworte, FELDER, FELDNAME, KURZ, leereTexte, liesZahl, type Antwort, type Texte } from './antwort';
+import { beantworte, eingetragen, FELDER, FELDNAME, KURZ, leereTexte, liesZahl, type Antwort, type Texte } from './antwort';
 import { richteKarteEin, vergissKreuz, zeigeKarte } from './karte';
 import { richteStufenEin, vergissRegler, zeigeStufen } from './stufen';
 import { zeigeRechenweg } from './rechenweg';
-import { entferne, istGeaendert, legeAn, liste, nimmAuf, speichere, ungesichert, zeigeListe } from './liste';
+import { entferne, istGeaendert, legeAn, liste, type Eintrag, nimmAuf, speichere, ungesichert, zeigeListe } from './liste';
+import { ausDateien, ausZiehen, waehleDateien, type Datei } from './dateien';
+import { erinnere, merke } from './merker';
 import { FAELLE, MUSTERDATEIEN } from './beispiele';
 import { $, zelle } from './seite';
 
@@ -29,6 +31,13 @@ let aktuell = -1; // Index in der Liste, -1: kein Prüfling
 let ansicht: Ansicht | null = null; // null: passende Ansicht selbst wählen
 let letzteEingabe = '';
 let papierkorb: { texte: Texte; fach: Fachrichtung; aktuell: number } | null = null;
+
+interface Gemerkt {
+  liste: Eintrag[];
+  aktuell: number;
+  texte: Texte;
+  fach: Fachrichtung;
+}
 
 const fach = (): Fachrichtung => $<HTMLSelectElement>('fach').value as Fachrichtung;
 
@@ -72,10 +81,17 @@ function zeige(): void {
   zeigeSimulation(a);
   $('weg').hidden = !a.ergebnis;
   if (a.ergebnis && a.basis) zeigeRechenweg(a.basis.e, a.ergebnis, a.mepZaehlt ? a.mep : null);
+  $('weggrundlage').textContent = `${eingetragen(a)}${a.mep && !a.mepZaehlt ? ' (nicht eingerechnet)' : ''}. Simulierte Werte zählen hier erst, wenn sie eingetragen sind.`;
   $('zurueck').hidden = !papierkorb;
   $('neu').textContent = geladen ? 'Ohne Prüfling rechnen' : 'Alles leeren';
   $('anlegen').textContent = !geladen && hatPunkte(texte) ? 'Eingaben als Prüfling übernehmen' : 'Neuer Prüfling';
   zeigeListe(aktuell);
+  merkeAlles();
+}
+
+// Zugriffe auf Dateien lassen sich nicht merken, nach dem Neuladen fragt Speichern einmal neu
+function merkeAlles(): void {
+  merke({ liste: liste.map((p) => ({ ...p, zugriff: undefined })), aktuell, texte: lies(), fach: fach() } satisfies Gemerkt);
 }
 
 function zeigeFelder(texte: Texte, a: Antwort): void {
@@ -138,7 +154,7 @@ function zeigeSimulation(a: Antwort): void {
     .join('');
   $('v-karte').hidden = jetzt === 'praes';
   $('v-praes').hidden = jetzt !== 'praes';
-  if (jetzt === 'praes') zeigeStufen(b.e, b.praesOffen, b.ohneAb);
+  if (jetzt === 'praes') zeigeStufen(a);
   else zeigeKarte(a, jetzt);
 }
 
@@ -214,19 +230,26 @@ const melde = (text: string): void => {
   $('meldung').textContent = text;
 };
 
-function uebernimm(dateien: { name: string; inhalt: string }[]): void {
+function uebernimm(dateien: Datei[]): void {
   const { meldungen, erster } = nimmAuf(dateien);
   if (erster >= 0) waehle(erster);
   melde(meldungen.join('\n'));
 }
-const lade = async (dateien: Iterable<File>): Promise<void> =>
-  uebernimm(await Promise.all([...dateien].map(async (d) => ({ name: d.name, inhalt: await d.text() }))));
+const lade = async (dateien: Promise<Datei[] | null>): Promise<void> => {
+  try {
+    const d = await dateien;
+    if (!d) $('datei').click(); // Safari, Firefox: gewöhnliche Dateiauswahl
+    else if (d.length) uebernimm(d);
+  } catch (fehler) {
+    melde(`Nicht geladen: ${fehler instanceof Error ? fehler.message : String(fehler)}`);
+  }
+};
 
-$('laden').addEventListener('click', () => $('datei').click());
+$('laden').addEventListener('click', () => void lade(waehleDateien()));
 $('datei').addEventListener('change', () => {
   const dateien = [...($('datei').files ?? [])];
   $('datei').value = '';
-  void lade(dateien);
+  void lade(ausDateien(dateien));
 });
 addEventListener('dragover', (ev) => {
   ev.preventDefault();
@@ -238,7 +261,7 @@ addEventListener('dragleave', (ev) => {
 addEventListener('drop', (ev) => {
   ev.preventDefault();
   document.body.classList.remove('zieh');
-  if (ev.dataTransfer?.files.length) void lade(ev.dataTransfer.files);
+  if (ev.dataTransfer?.files.length) void lade(ausZiehen(ev.dataTransfer));
 });
 $('chips').addEventListener('click', (ev) => {
   const knopf = (ev.target as Element).closest<HTMLElement>('button');
@@ -261,11 +284,21 @@ for (const [id, feld] of [['p-name', 'name'], ['p-nummer', 'nummer'], ['p-datum'
     if (!p) return;
     p[feld] = $(id).value;
     zeigeListe(aktuell);
+    merkeAlles();
   });
-$('speichern').addEventListener('click', () => {
+async function speichereAktuellen(): Promise<void> {
   const p = liste[aktuell];
-  if (p) melde(speichere(p));
+  if (!p) return;
+  melde(await speichere(p));
   zeigeListe(aktuell);
+  merkeAlles();
+}
+$('speichern').addEventListener('click', () => void speichereAktuellen());
+addEventListener('keydown', (ev) => {
+  if ((ev.metaKey || ev.ctrlKey) && !ev.shiftKey && !ev.altKey && ev.key.toLowerCase() === 's') {
+    ev.preventDefault();
+    void speichereAktuellen();
+  }
 });
 $('entfernen').addEventListener('click', () => {
   const p = liste[aktuell];
@@ -294,4 +327,6 @@ if (import.meta.env.DEV) {
   $('muster').addEventListener('click', () => uebernimm(MUSTERDATEIEN));
 }
 
-setze(leereTexte(), 'FISI', -1);
+const gemerkt = erinnere<Gemerkt>();
+if (gemerkt) liste.push(...gemerkt.liste);
+setze(gemerkt?.texte ?? leereTexte(), gemerkt?.fach ?? 'FISI', gemerkt?.aktuell ?? -1);

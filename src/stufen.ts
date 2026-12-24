@@ -1,7 +1,8 @@
 // Ansicht "Nur Präsentation": Regler und Stufentabelle, immer ohne MEP gerechnet
 import { REGELN } from './regeln';
-import { MEP_BEREICHE, mepZulaessig, note, rechne, type Eingabe, type Ergebnis } from './rechner';
-import { $, ablesen, achse, spanne } from './seite';
+import { MEP_BEREICHE, mepZulaessig, note, rechne, type Ergebnis } from './rechner';
+import { eingetragen, type Antwort } from './antwort';
+import { $, ablesen, achse, kennzeichne, spanne } from './seite';
 
 type Art = 'ja' | 'mepz' | 'nein'; // zugleich CSS-Klasse
 const TEXT: Record<Art, string> = { ja: 'bestanden', mepz: 'MEP möglich', nein: 'nicht bestanden' };
@@ -16,12 +17,15 @@ interface Stufe {
 
 let stufen: Stufe[] = [];
 let praes: number | null = null;
+let antwort: Antwort | null = null;
 
 export const vergissRegler = (): void => {
   praes = null;
 };
 
-export function zeigeStufen(e: Eingabe, praesOffen: boolean, ohneAb: number): void {
+export function zeigeStufen(a: Antwort): void {
+  antwort = a;
+  const { e, praesOffen, ohneAb } = a.basis!;
   praes ??= praesOffen ? (ohneAb >= 0 ? ohneAb : 50) : e.praes;
   const P = REGELN.projekt;
   stufen = Array.from({ length: 101 }, (_, i) => {
@@ -61,6 +65,8 @@ function zeigePunkt(): void {
   $('regler').value = String(s.praes);
   $('regler').setAttribute('aria-valuetext', `${s.praes} Punkte, ${TEXT[s.art]}`);
   $('simkopf').textContent = `Bei ${s.praes} Punkten: ${TEXT[s.art]}`;
+  const b = antwort!.basis!;
+  kennzeichne('simhinweis', 'nimm', b.praesOffen || s.praes !== b.e.praes || antwort!.mepZaehlt, eingetragen(antwort!));
   $('lesen').innerHTML = ablesen([
     ['Projekt', s.exakt, r.w.projekt, note(r.w.projekt)],
     ['Teil 2', r.summe2 / r.teiler2, r.teil2, note(r.teil2)],

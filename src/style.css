@@ -252,18 +252,17 @@ body.zieh {
 
 #antwort {
   background: var(--offen);
-  transition: background 0.15s;
 }
 #antwort:not([data-s="offen"]) {
   color: #10223a;
 }
-#antwort[data-s="ja"] {
+#antwort[data-s='bestanden'] {
   background: var(--ja);
 }
 #antwort[data-s="mep"] {
   background: var(--mep);
 }
-#antwort[data-s="nein"] {
+#antwort[data-s='nicht'] {
   background: var(--nein);
 }
 #antwort .innen {
@@ -651,4 +650,20 @@ select {
     right 15px center;
   background-size: 6px 6px;
   background-repeat: no-repeat;
+}
+
+/* Simulation deutlich von den eingetragenen Punkten unterscheiden */
+.nursim {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--leise);
+}
+.nursim.weichtab {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: var(--mep);
+  color: #10223a;
+  font-size: 16px;
+  font-weight: 600;
 }
