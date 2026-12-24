@@ -1,6 +1,8 @@
 # Stand
 
-24.12.2026, Version 0.3.1: Unter dem Feld steht die schriftliche Note gestrichen und die Note mit MEP darunter.
+24.12.2026, Version 0.4.0: Name, GPL-3.0, Selbsttest gegen PIHKX, Fingerabdruck.
+
+0.3.1: Unter dem Feld steht die schriftliche Note gestrichen und die Note mit MEP darunter.
 
 0.3.0: Speichern überschreibt dieselbe Datei (Chrome, Edge), Neuladen löscht nichts mehr.
 
@@ -13,6 +15,9 @@
 ## Festlegungen
 
 - Eigenes Programm. PIHKX ist nur Lesequelle und Referenz, verbindlich gleich sind die Rechenergebnisse. Abweichungen melden, nicht still anpassen.
+- Name: „PIHK-Web, der Prüfungs-Simulator“. Lizenz: GPL-3.0 mit Zusatz zu Kennzeichnung und Namen (`NOTICE`).
+- „PIHKX-konform“ erscheint nur, wenn der Selbsttest beim Start fehlerfrei ist. Es bedeutet: gleiche Ergebnisse wie PIHKX, nicht von der IHK geprüft.
+- Bei jeder neuen Version den Fingerabdruck in `docs/pruefsummen.md` eintragen, ein Test besteht darauf.
 - Referenz: PIHKX 1.5.0, Commit 69657b1.
 - Eine 0 in einer PIHKX-Datei gilt als „offen“, weil PIHKX nicht eingetragene Punkte als 0 speichert. PIHK-Web schreibt für offene Punkte `null` (PIHKX liest das als 0), eine 0 aus PIHK-Web ist eine echte 0.
 - Gespeichert wird im Dateiformat 1 von PIHKX. Unbekannte Angaben (Ausschuss, Prüfer, Prüfungszeit, Wiederholung) bleiben erhalten.
@@ -24,8 +29,6 @@
 
 ## Offen
 
-- Endgültiger Name (Arbeitstitel „Prüfungs-Simulator“)
-- Lizenz
 - Erst MEP, danach reicht die Präsentation auch ohne sie: Zählt die MEP für die Gesamtpunkte?
 - Eine Tabelle für den ganzen Prüfungstag einlesen?
-- Hosting
+- Hosting: Probelauf auf zenmeister.de vorgeschlagen, später GitHub Pages

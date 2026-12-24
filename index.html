@@ -3,15 +3,17 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Prüfungs-Simulator</title>
+    <title>PIHK-Web, der Prüfungs-Simulator</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
+    <p id="warnung" role="alert" hidden></p>
     <header class="band">
       <div class="innen">
         <div class="kopf">
-          <h1>Prüfungs-Simulator</h1>
+          <h1><span id="name">PIHK-Web</span> <small id="untertitel">der Prüfungs-Simulator</small></h1>
+          <a id="konform" href="#pruefung" hidden></a>
           <label for="fach" class="leise">Fachrichtung</label
           ><select id="fach"></select>
           <button id="neu" type="button">Alles leeren</button><button id="zurueck" type="button" hidden>Zurückholen</button>
@@ -140,10 +142,32 @@
           gut, 67 befriedigend, 50 ausreichend, 30 mangelhaft, darunter ungenügend.
         </p>
         <p class="leise" style="margin-top: 8px; max-width: 75ch">
-          Alles bleibt auf diesem Rechner, die Seite sendet nichts. Neuladen löscht nichts, mit dem Schließen des Tabs ist aber alles weg, was nicht als Datei gespeichert ist. Privates Projekt, kein Angebot der IHK.
+          Alles bleibt auf diesem Rechner, die Seite sendet nichts. Neuladen löscht nichts, mit dem Schließen des Tabs ist aber alles weg, was nicht als Datei gespeichert ist.
         </p>
       </div>
     </section>
+    <footer class="band" id="pruefung">
+      <div class="innen fuss">
+        <div>
+          <h2>Vergleich mit PIHKX</h2>
+          <p id="selbsttest"></p>
+          <p>
+            <a id="pihkx" href="#"></a> ist das Desktop-Programm für den Prüfungsausschuss, mit Prüferliste, Ausschussbesetzung und
+            Zeitmessung. Beide Programme verwenden dasselbe Dateiformat.
+          </p>
+        </div>
+        <div>
+          <h2>Über diese Fassung</h2>
+          <p id="fassung"></p>
+          <p>Fingerabdruck der Berechnung: <code id="fingerabdruck"></code></p>
+          <p>
+            Freie Software unter der GPL-3.0, ohne Gewähr. <a id="quelltext" href="#"></a> ·
+            <a href="./lizenzen.txt">Lizenzen</a>
+          </p>
+          <p>Privates Projekt, kein Angebot der IHK. Maßgeblich ist die Niederschrift.</p>
+        </div>
+      </div>
+    </footer>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

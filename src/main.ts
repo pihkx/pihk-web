@@ -8,6 +8,7 @@ import { zeigeRechenweg } from './rechenweg';
 import { entferne, istGeaendert, legeAn, liste, type Eintrag, nimmAuf, speichere, ungesichert, zeigeListe } from './liste';
 import { ausDateien, ausZiehen, waehleDateien, type Datei } from './dateien';
 import { erinnere, merke } from './merker';
+import { zeigeKennung } from './kennung';
 import { FAELLE, MUSTERDATEIEN } from './beispiele';
 import { $, zelle } from './seite';
 
@@ -332,6 +333,7 @@ if (import.meta.env.DEV) {
   $('muster').addEventListener('click', () => uebernimm(MUSTERDATEIEN));
 }
 
+zeigeKennung();
 const gemerkt = erinnere<Gemerkt>();
 if (gemerkt) liste.push(...gemerkt.liste);
 setze(gemerkt?.texte ?? leereTexte(), gemerkt?.fach ?? 'FISI', gemerkt?.aktuell ?? -1);

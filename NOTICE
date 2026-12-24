@@ -1,0 +1,12 @@
+PIHK-Web, der Prüfungs-Simulator
+Copyright (C) 2026 Frank Zimmermann
+
+Dieses Programm ist freie Software. Es darf unter den Bedingungen der GNU General
+Public License, Version 3, weitergegeben und verändert werden. Es wird ohne jede
+Gewährleistung bereitgestellt. Quelltext: https://github.com/effzett/pihk-web
+
+Zusätzliche Bedingungen nach Abschnitt 7 der GPL-3.0:
+- Geänderte Fassungen müssen deutlich als geändert und vom Original verschieden
+  erkennbar sein, insbesondere durch einen anderen Namen, und dürfen ihre Herkunft
+  nicht falsch darstellen (Abschnitt 7 c).
+- Rechte an den Namen "PIHK-Web" und "PIHKX" werden nicht eingeräumt (Abschnitt 7 e).

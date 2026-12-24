@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { flaeche, MEP_BEREICHE, mepAb, mepZulaessig, note, praesAb, praesAbMitMep, rechne, runde, zone, type Eingabe } from './rechner';
+import { MEP_BEREICHE, mepAb, note, praesAb, rechne, runde, type Eingabe } from './rechner';
+import { vergleiche } from './selbsttest';
 import referenz from '../tests/referenz.txt?raw';
 
 const eingabe = ([t1, doku, praes, t22, t23, wiso]: number[]): Eingabe =>
@@ -31,34 +32,10 @@ describe('Runden und Noten', () => {
 });
 
 describe('Vergleich mit dem C++-Kern von PIHKX', () => {
-  const zeilen = referenz.trim().split('\n');
-  const lies = (art: string): number[][] => zeilen.filter((z) => z.startsWith(art)).map((z) => z.slice(2).split(' ').map(Number));
-
-  it('Einzelergebnisse', () => {
-    const faelle = lies('E');
-    expect(faelle.length).toBeGreaterThanOrEqual(3000);
-    const abweichungen = faelle.filter((a) => {
-      const e = eingabe(a);
-      const m = a[6] ? MEP_BEREICHE[a[6] - 1]! : null;
-      const r = rechne(e, m && mepZulaessig(e, m) ? m : null, a[7]);
-      const { t1, projekt, t22, t23, wiso } = r.w;
-      return [t1, projekt, t22, t23, wiso, r.teil2, r.gesamt, ...r.regeln.map(Number), ...alleMep(e), praesAb(e)].join() !== a.slice(8).join();
-    });
-    expect(abweichungen).toEqual([]);
-  }, 120_000);
-
-  it('Ergebnisflächen Präsentation × MEP', () => {
-    const faelle = lies('F');
-    expect(faelle.length).toBeGreaterThanOrEqual(100);
-    const abweichungen = faelle.filter((a) => {
-      const e = eingabe([a[0]!, a[1]!, 0, a[2]!, a[3]!, a[4]!]);
-      const m = MEP_BEREICHE[a[5]! - 1]!;
-      const f = flaeche(e, m);
-      let summe = 0;
-      for (let p = 0; p <= 100; p++)
-        for (let q = 0; q <= 100; q++) summe = (summe * 31 + ['ohneMep', 'mitMep', 'mepReichtNicht', 'nie'].indexOf(zone(f, p, q))) % 1000003;
-      return [f.ohneAb, summe, praesAbMitMep(e, m, a[6]!), ...f.mepAb].join() !== a.slice(7).join();
-    });
-    expect(abweichungen).toEqual([]);
+  it('Einzelergebnisse und Ergebnisflächen', () => {
+    const p = vergleiche(referenz);
+    expect(p.einzel).toBeGreaterThanOrEqual(3000);
+    expect(p.flaechen).toBeGreaterThanOrEqual(100);
+    expect(p.abweichungen).toEqual([]);
   }, 120_000);
 });

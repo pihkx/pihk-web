@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 
@@ -19,10 +21,17 @@ const sperre: Plugin = {
   ],
 };
 
+// Fingerabdruck der Berechnung: ändert sich mit jeder Änderung an Regeln oder Rechenkern.
+// Zeilenenden werden vereinheitlicht, damit Windows und Mac dasselbe ergeben.
+const kern = createHash('sha256');
+for (const datei of ['src/regeln.ts', 'src/rechner.ts'])
+  kern.update(readFileSync(new URL(datei, import.meta.url), 'utf8').replaceAll('\r\n', '\n'));
+
 // base './': die Seite läuft in jedem Unterordner, auch auf GitHub Pages
 export default defineConfig({
   base: './',
   plugins: [sperre],
+  define: { __KERN__: JSON.stringify(kern.digest('hex')) },
   build: { assetsInlineLimit: 0 },
   test: { css: true }, // ein Test liest style.css
 });

@@ -667,3 +667,50 @@ select {
   font-size: 16px;
   font-weight: 600;
 }
+
+/* Kennung: Name, Selbsttest, Fassung */
+h1 small {
+  font-size: 18px;
+  font-weight: 400;
+  color: var(--leise);
+}
+#konform {
+  padding: 4px 12px;
+  border-radius: 6px;
+  background: var(--ja);
+  color: #10223a;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+#warnung {
+  margin: 0;
+  padding: 14px max(16px, 4vw);
+  background: var(--mep);
+  color: #10223a;
+  font-weight: 600;
+}
+#warnung.schwer {
+  background: #c62828;
+  color: #fff;
+  font-size: 20px;
+}
+footer {
+  border-top: 1px solid var(--linie);
+}
+.fuss {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 24px 48px;
+}
+.fuss h2 {
+  font-size: 20px;
+}
+.fuss p {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--leise);
+}
+.fuss a {
+  color: inherit;
+}

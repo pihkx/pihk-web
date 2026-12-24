@@ -18,6 +18,7 @@ export interface Prueflingsdatei {
   roh: Record<string, unknown>;
 }
 
+// Kennzeichen im Dateiformat (null = offen), kein Anzeigename: auch in geänderten Fassungen so lassen
 export const PROGRAMM = 'PIHK-Web';
 
 type Objekt = Record<string, unknown>;
