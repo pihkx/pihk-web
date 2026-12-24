@@ -2,6 +2,7 @@
 import type { Note } from './regeln';
 import { REGELN } from './regeln';
 import { flaeche, mepSpanne, note, praesAbMitMep, rechne, zone, type Eingabe, type Flaeche, type MepBereich, type Zone } from './rechner';
+import { ampel, type Licht } from './ampel';
 import { KURZ, type Antwort } from './antwort';
 import { $, ablesen, achse, spanne, statt } from './seite';
 
@@ -122,6 +123,11 @@ function zeigeEchte({ praes, mep }: Stand['echt'], bereich: MepBereich): void {
   $('echttext').textContent = `eingetragen: ${teile.join(', ') || 'Präsentation und MEP noch offen'}`;
 }
 
+// Häkchen und Kreuz, damit die Farbe nicht allein steht
+const ZEICHEN: Record<Licht['art'], string> = { ja: 'M3 11l5 5L17 5', mit: 'M3 11l5 5L17 5', knapp: 'M4 4l12 12M16 4L4 16', nein: 'M4 4l12 12M16 4L4 16', aus: 'M4 10h12' };
+const licht = (name: string, { art, text, detail }: Licht): string =>
+  `<div class="${art}"><span>${name}</span><strong><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="${ZEICHEN[art]}"/></svg>${text}</strong><span>${detail}</span></div>`;
+
 function zeigeKreuz(): void {
   if (!stand) return;
   const { e, bereich, f, echt, start } = stand;
@@ -160,7 +166,8 @@ function zeigeKreuz(): void {
 
   const zaehlt = mepGilt(zone(f, praes, mep));
   const r = rechne({ ...e, praes }, zaehlt ? bereich : null, mep);
-  $('kartenkopf').textContent = `Simuliert: ${r.bestanden ? 'bestanden' : 'nicht bestanden'}`;
+  const { ohne, mit } = ampel(e, bereich, f, praes, mep);
+  $('ampel').innerHTML = licht('Ohne MEP', ohne) + licht(`Mit MEP ${mep}`, mit);
   $('kartenhinweis').innerHTML = `${statt('Präsentation', praes, echt.praes)}<br>${statt(`MEP ${name}`, mep, echt.mep)}${zaehlt ? '' : ', zählt hier nicht'}`;
   const { projekt: P, mep: M } = REGELN;
   const zeilen: [string, number, number, string][] = [

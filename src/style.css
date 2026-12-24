@@ -765,6 +765,53 @@ select {
   font-weight: 600;
   font-size: 20px;
 }
+/* Zwei Ampeln in den Farben der Heatmap; feste Höhe, damit beim Ziehen nichts springt */
+.ampel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.ampel > div {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-height: 122px;
+  padding: 12px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: #10223a;
+  font-size: 14px;
+}
+.ampel strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font:
+    600 20px/1.15 "Outfit Variable",
+    system-ui,
+    sans-serif;
+}
+.ampel svg {
+  flex: none;
+  width: 22px;
+}
+.ampel .ja {
+  background: var(--ja);
+}
+.ampel .mit {
+  background: var(--mit);
+}
+.ampel .knapp {
+  background: var(--mep);
+}
+.ampel .nein {
+  background: var(--nein);
+}
+.ampel .aus {
+  border-color: var(--linie);
+  color: var(--leise);
+}
 #simhinweis,
 #kartenhinweis {
   margin-top: 8px;
@@ -787,6 +834,13 @@ select {
 @media (max-width: 460px) {
   #simulation > .innen {
     padding: 16px 12px;
+  }
+  .ampel strong {
+    gap: 6px;
+    font-size: 17px;
+  }
+  .ampel svg {
+    width: 18px;
   }
   /* Platz für Name, Punkte und Note; der ungerundete Wert entfällt */
   .simfeld .lesen {
