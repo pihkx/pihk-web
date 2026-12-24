@@ -1,0 +1,35 @@
+import { describe, expect, it } from 'vitest';
+import { beantworte, FELDER, leereTexte, type Antwort } from './antwort';
+import type { MepBereich } from './rechner';
+
+function frage(punkte: string, mep?: [MepBereich, string]): Antwort {
+  const t = leereTexte();
+  punkte.split(' ').forEach((p, i) => (t.punkte[FELDER[i]!] = p === '-' ? '' : p));
+  if (mep) t.mep[mep[0]] = mep[1];
+  return beantworte(t);
+}
+
+describe('Antwort', () => {
+  it('nennt die nötige MEP', () => expect(frage('48 50 48 45 52 51')).toMatchObject({ status: 'mep', satz: 'MEP in T22 möglich, nötig 62 Punkte' }));
+  it('nennt beide Bereiche, wenn zwei möglich sind', () =>
+    expect(frage('55 60 58 42 47 62').satz).toBe('MEP möglich: T22 ab 65 oder T23 ab 55'));
+  it('Präsentation offen: nennt die nötige Präsentation', () =>
+    expect(frage('48 50 - 45 52 51')).toMatchObject({ status: 'offen', satz: 'Bestanden ab 51 Punkten in Präsentation + Fachgespräch' }));
+  it('erst MEP, dann Präsentation', () =>
+    expect(frage('48 50 - 45 52 51', ['t22', '77'])).toMatchObject({
+      satz: 'Mit MEP 77 in T22: bestanden ab 45 Punkten in Präsentation + Fachgespräch',
+      zusatz: 'Ohne MEP wären 51 Punkte nötig.',
+    }));
+  it('MEP zu schwach', () => expect(frage('48 50 48 45 52 51', ['t22', '61']).status).toBe('nicht'));
+  it('MEP reicht genau', () => expect(frage('48 50 48 45 52 51', ['t22', '62'])).toMatchObject({ status: 'bestanden', mepZaehlt: true }));
+  it('MEP zählt nicht, wenn schon ohne sie bestanden ist', () => {
+    const a = frage('48 50 60 45 52 51', ['t22', '77']);
+    expect(a).toMatchObject({ status: 'bestanden', mepZaehlt: false });
+    expect(a.hinweis).toContain('nicht eingerechnet');
+  });
+  it('fehlende und falsche Eingaben', () => {
+    expect(frage('48 50 - 45 - -').satz).toBe('Noch 2 Punktzahlen fehlen');
+    expect(frage('101 50 48 45 52 51').satz).toBe('Bitte Eingabe prüfen');
+    expect(frage('4x 50 48 45 52 51').ergebnis).toBeNull();
+  });
+});

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Prüfungs-Simulator</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header class="band">
+      <div class="innen">
+        <div class="kopf">
+          <h1>Prüfungs-Simulator</h1>
+          <label for="fach" class="leise">Fachrichtung</label
+          ><select id="fach"></select>
+          <button id="laden" type="button">Prüflinge laden</button
+          ><input type="file" id="datei" accept=".json,application/json" multiple hidden />
+          <button id="neu" type="button">Alles leeren</button><button id="zurueck" type="button" hidden>Zurückholen</button>
+        </div>
+        <div id="leiste" hidden>
+          <div id="chips"></div>
+          <p id="person"></p>
+        </div>
+        <p id="meldung" role="status"></p>
+        <div class="punkte" id="punkte"></div>
+        <div class="probe" id="probe" hidden>
+          <span class="leise">Nur beim Entwickeln:</span><span id="faelle" style="display: contents"></span
+          ><button type="button" id="muster">Drei Musterdateien laden</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="band" id="antwort" data-s="offen">
+      <div class="innen">
+        <div>
+          <p class="gross" id="satz" aria-live="polite"></p>
+          <p id="zusatz"></p>
+          <div class="meps" id="meps"></div>
+          <p id="hinweis" style="margin-top: 12px; max-width: 65ch"></p>
+        </div>
+        <div id="stand">
+          <div class="werte" id="werte"></div>
+          <ul class="regeln" id="regeln"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="innen">
+        <h2>Präsentation gegen Ergänzungsprüfung</h2>
+        <p id="simleer" class="leise" style="margin-top: 10px">
+          Die Simulation erscheint, sobald Teil 1, Dokumentation, T22, T23 und WiSo eingetragen sind.
+        </p>
+        <div id="sim">
+          <div class="reiter" id="reiter"></div>
+          <div id="v-karte">
+            <div class="karte">
+              <div>
+                <div class="plot">
+                  <div class="ytitel" id="ytitel"></div>
+                  <div class="yachse" id="yachse"></div>
+                  <div id="flaeche">
+                    <canvas id="bild" width="101" height="101"></canvas
+                    ><svg viewBox="0 0 101 101" preserveAspectRatio="none" aria-hidden="true">
+                      <path id="grenze" stroke-width="3" />
+                      <path id="kreuz" stroke-width="1" stroke-dasharray="5 4" />
+                    </svg>
+                    <div id="kreis"></div>
+                  </div>
+                  <div class="xachse" id="xachse"></div>
+                  <div class="xtitel">Punkte Präsentation + Fachgespräch</div>
+                </div>
+                <div class="bereiche" id="legende"></div>
+                <div class="zug">
+                  <label for="rp">Präsentation</label><input type="range" id="rp" min="0" max="100" /><b id="wp"></b
+                  ><label for="rm" id="lm"></label><input type="range" id="rm" min="0" max="100" /><b id="wm"></b>
+                </div>
+              </div>
+              <div>
+                <p class="gross" id="kartenkopf" style="font-size: 24px"></p>
+                <p id="kartentext"></p>
+                <div class="lesen" id="kartenlesen"></div>
+                <button type="button" id="kartenimm"></button>
+                <label style="display: flex; gap: 10px; align-items: center; min-height: 44px; margin-top: 8px"
+                  ><input type="checkbox" id="notenfarbe" style="width: 20px; height: 20px; accent-color: var(--ink)" />Nach
+                  Gesamtnote einfärben</label
+                >
+                <div class="scroll" style="margin-top: 12px"><table id="paare"></table></div>
+              </div>
+            </div>
+          </div>
+          <div id="v-praes">
+            <p class="leise" style="margin-bottom: 8px">Ohne Ergänzungsprüfung gerechnet.</p>
+            <div class="skala">
+              <div class="zonen" id="zonen"></div>
+              <input type="range" id="regler" min="0" max="100" aria-label="Punkte in der Simulation" />
+            </div>
+            <div class="achse" id="achse"></div>
+            <div class="bereiche" id="bereiche"></div>
+            <div class="zwei">
+              <div>
+                <p class="gross" id="simkopf" style="font-size: 24px"></p>
+                <div class="lesen" id="lesen"></div>
+                <button type="button" id="nimm"></button>
+              </div>
+              <div>
+                <div class="scroll"><table id="stufen"></table></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="weg">
+      <div class="innen">
+        <h2>Rechenweg der Niederschrift</h2>
+        <div class="scroll" style="margin-top: 12px"><table id="rechnung"></table></div>
+        <p class="leise" style="margin-top: 14px; max-width: 75ch">
+          Jede Stufe wird kaufmännisch auf ganze Punkte gerundet, erst dann wird weiter gewichtet. Notengrenzen: 92 sehr gut, 81
+          gut, 67 befriedigend, 50 ausreichend, 30 mangelhaft, darunter ungenügend.
+        </p>
+        <p class="leise" style="margin-top: 8px; max-width: 75ch">
+          Geladene Dateien liest nur der Browser. Die Seite speichert nichts und sendet nichts; beim Schließen oder Neuladen sind
+          alle Eingaben weg. Privates Projekt, kein Angebot der IHK.
+        </p>
+      </div>
+    </section>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

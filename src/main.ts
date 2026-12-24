@@ -1,0 +1,259 @@
+// Oberfläche: Eingaben lesen, Antwort zeigen, Bedienung
+import { FACHRICHTUNGEN, type Fachrichtung } from './regeln';
+import { MEP_BEREICHE, mepAb, mepSpanne, note, type MepBereich } from './rechner';
+import { beantworte, FELDER, FELDNAME, KURZ, leereTexte, liesZahl, type Antwort, type Texte } from './antwort';
+import { richteKarteEin, vergissKreuz, zeigeKarte } from './karte';
+import { richteStufenEin, vergissRegler, zeigeStufen } from './stufen';
+import { zeigeRechenweg } from './rechenweg';
+import { liste, nimmAuf, zeigeListe } from './liste';
+import { FAELLE, MUSTERDATEIEN } from './beispiele';
+import { $, zelle } from './seite';
+
+type Ansicht = MepBereich | 'praes';
+
+const UNTERTITEL = {
+  t1: 'IT-gestützter Arbeitsplatz', doku: 'Projekt, T21a', praes: 'mit Fachgespräch, T21b', t22: '', t23: '', wiso: 'Wirtschafts- und Sozialkunde, T24',
+};
+const eingabefeld = (id: string): string => `<input id="${id}" inputmode="numeric" autocomplete="off" maxlength="3">`;
+
+$('fach').innerHTML = Object.entries(FACHRICHTUNGEN).map(([k, f]) => `<option value="${k}">${f[0]}</option>`).join('');
+$('punkte').innerHTML = FELDER.map(
+  (k) => `<label for="${k}"><b>${FELDNAME[k]}</b><span class="leise" id="u-${k}">${UNTERTITEL[k]}</span>${eingabefeld(k)}<span class="note" id="n-${k}"></span></label>`,
+).join('');
+$('meps').innerHTML = MEP_BEREICHE.map(
+  (k) => `<label class="mep" id="m-${k}" for="mep-${k}" hidden><span><strong id="a-${k}"></strong><span class="leise" id="b-${k}"></span></span>${eingabefeld(`mep-${k}`)}</label>`,
+).join('');
+
+const eingaben = [...FELDER.map((k) => $(k)), ...MEP_BEREICHE.map((k) => $(`mep-${k}`))];
+let aktuell = -1; // Index in der Liste, -1: kein Prüfling
+let ansicht: Ansicht | null = null; // null: passende Ansicht selbst wählen
+let letzteEingabe = '';
+let papierkorb: { texte: Texte; fach: Fachrichtung; aktuell: number } | null = null;
+
+const fach = (): Fachrichtung => $<HTMLSelectElement>('fach').value as Fachrichtung;
+
+function lies(): Texte {
+  const t = leereTexte();
+  for (const k of FELDER) t.punkte[k] = $(k).value;
+  for (const k of MEP_BEREICHE) t.mep[k] = $(`mep-${k}`).value;
+  return t;
+}
+
+function setze(t: Texte, f: Fachrichtung, index: number): void {
+  $<HTMLSelectElement>('fach').value = f;
+  for (const k of FELDER) $(k).value = t.punkte[k];
+  for (const k of MEP_BEREICHE) $(`mep-${k}`).value = t.mep[k];
+  aktuell = index;
+  ansicht = null;
+  papierkorb = null;
+  zeige();
+}
+
+const waehle = (i: number): void => setze(liste[i]!.texte, liste[i]!.fach, i);
+
+// ---- Anzeige ----
+
+function zeige(): void {
+  const texte = lies();
+  const geladen = liste[aktuell];
+  if (geladen) {
+    geladen.texte = texte;
+    geladen.fach = fach();
+  }
+  const a = beantworte(texte);
+  zeigeFelder(texte, a);
+  $('antwort').dataset.s = a.status;
+  if ($('satz').textContent !== a.satz) $('satz').textContent = a.satz; // Vorleseprogramme melden nur Änderungen
+  $('zusatz').textContent = a.zusatz;
+  $('hinweis').textContent = a.hinweis;
+  zeigeStand(a);
+  zeigeSimulation(a);
+  $('weg').hidden = !a.ergebnis;
+  if (a.ergebnis && a.basis) zeigeRechenweg(a.basis.e, a.ergebnis, a.mepZaehlt ? a.mep : null);
+  $('zurueck').hidden = !papierkorb;
+  zeigeListe(aktuell);
+}
+
+function zeigeFelder(texte: Texte, a: Antwort): void {
+  for (const k of FELDER) {
+    const v = liesZahl(texte.punkte[k]);
+    $(k).classList.toggle('falsch', v === 'falsch');
+    $(`n-${k}`).textContent = v === 'falsch' ? '0 bis 100' : v !== null ? note(v) : k === 'praes' ? 'offen' : '';
+  }
+  const [, t22, t23] = FACHRICHTUNGEN[fach()];
+  $('u-t22').textContent = t22;
+  $('u-t23').textContent = t23;
+
+  for (const k of MEP_BEREICHE) {
+    const v = liesZahl(texte.mep[k]);
+    const b = a.basis;
+    const moeglich = b !== null && (b.praesOffen ? b.karten : b.zulaessig).includes(k);
+    $(`m-${k}`).hidden = !b || (!moeglich && v === null);
+    $(`mep-${k}`).classList.toggle('falsch', v === 'falsch');
+    if (!b) continue;
+    $(`a-${k}`).textContent = moeglich && !b.praesOffen ? `${KURZ[k]} ab ${mepAb(b.e, k)}` : `MEP ${KURZ[k]}`;
+    $(`b-${k}`).textContent =
+      v === 'falsch' ? 'nur 0 bis 100'
+      : !moeglich ? 'nicht eingerechnet'
+      : b.praesOffen ? `möglich bei Präsentation ${mepSpanne(b.e, k)!.join(' bis ')}`
+      : 'erreichte MEP-Punkte';
+  }
+}
+
+function zeigeStand({ ergebnis: r }: Antwort): void {
+  $('stand').hidden = !r;
+  if (!r) return;
+  $('werte').innerHTML = ([['Projekt', r.w.projekt], ['Teil 2', r.teil2], ['Gesamt', r.gesamt]] as const)
+    .map(([name, p]) => zelle(name) + zelle(p, 'gross') + zelle(note(p)))
+    .join('');
+  const zeichen = (ok: boolean): string =>
+    `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" role="img" aria-label="${ok ? 'erfüllt' : 'nicht erfüllt'}"><path d="${ok ? 'M3 11l5 5L17 5' : 'M4 4l12 12M16 4L4 16'}"/></svg>`;
+  $('regeln').innerHTML = [
+    'Gesamt mindestens ausreichend', 'Teil 2 mindestens ausreichend',
+    'Drei Bereiche von Teil 2 mindestens ausreichend', 'Kein Bereich von Teil 2 ungenügend',
+  ].map((t, i) => `<li>${zeichen(r.regeln[i]!)}${t}</li>`).join('');
+}
+
+function zeigeSimulation(a: Antwort): void {
+  const b = a.basis;
+  $('sim').hidden = !b;
+  $('simleer').hidden = !!b;
+  if (!b) return;
+  // Fadenkreuz und Regler springen nur bei geänderten Eingaben zurück
+  const eingabe = JSON.stringify([b.e, b.praesOffen, a.mep]);
+  if (eingabe !== letzteEingabe) {
+    letzteEingabe = eingabe;
+    vergissKreuz();
+    vergissRegler();
+  }
+  if (ansicht && ansicht !== 'praes' && !b.karten.includes(ansicht)) ansicht = null;
+  const vonMep = a.mep && b.karten.includes(a.mep.bereich) ? a.mep.bereich : null;
+  const jetzt: Ansicht = ansicht ?? vonMep ?? b.zulaessig[0] ?? b.karten[0] ?? 'praes';
+  $('reiter').innerHTML = [...b.karten, 'praes' as const]
+    .map((k) => `<button type="button" data-art="${k}" aria-pressed="${k === jetzt}">${k === 'praes' ? 'Nur Präsentation' : `MEP ${KURZ[k]}`}</button>`)
+    .join('');
+  $('v-karte').hidden = jetzt === 'praes';
+  $('v-praes').hidden = jetzt !== 'praes';
+  if (jetzt === 'praes') zeigeStufen(b.e, b.praesOffen, b.ohneAb);
+  else zeigeKarte(a, jetzt);
+}
+
+// ---- Bedienung ----
+
+for (const el of eingaben) {
+  const mep = MEP_BEREICHE.find((k) => el.id === `mep-${k}`);
+  el.addEventListener('focus', () => el.select());
+  el.addEventListener('input', () => {
+    if (mep) {
+      // MEP nur in einem Bereich
+      if (el.value) for (const k of MEP_BEREICHE) if (k !== mep) $(`mep-${k}`).value = '';
+      ansicht = mep;
+      vergissKreuz();
+    }
+    papierkorb = null;
+    zeige();
+  });
+  el.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter') {
+      ev.preventDefault();
+      const sichtbar = eingaben.filter((x) => x.offsetParent);
+      const weiter = sichtbar.indexOf(el) + (ev.shiftKey ? sichtbar.length - 1 : 1);
+      sichtbar[weiter % sichtbar.length]!.focus();
+    } else if (ev.key === 'ArrowUp' || ev.key === 'ArrowDown') {
+      ev.preventDefault();
+      const v = liesZahl(el.value);
+      el.value = String(Math.min(100, Math.max(0, (typeof v === 'number' ? v : 0) + (ev.key === 'ArrowUp' ? 1 : -1))));
+      el.dispatchEvent(new Event('input'));
+    }
+  });
+}
+
+$('fach').addEventListener('change', zeige);
+
+$('neu').addEventListener('click', () => {
+  const alt = { texte: lies(), fach: fach(), aktuell };
+  setze(leereTexte(), fach(), -1);
+  papierkorb = alt;
+  $('zurueck').hidden = false;
+  $('t1').focus();
+});
+$('zurueck').addEventListener('click', () => {
+  if (papierkorb) setze(papierkorb.texte, papierkorb.fach, papierkorb.aktuell);
+});
+
+$('reiter').addEventListener('click', (ev) => {
+  const art = (ev.target as HTMLElement).dataset.art as Ansicht | undefined;
+  if (!art) return;
+  ansicht = art;
+  vergissKreuz();
+  vergissRegler();
+  zeige();
+  $('reiter').querySelector<HTMLElement>(`[data-art=${art}]`)?.focus();
+});
+
+richteKarteEin(zeige, (praes, mep) => {
+  $('praes').value = String(praes);
+  if (mep) {
+    for (const k of MEP_BEREICHE) $(`mep-${k}`).value = k === mep[0] ? String(mep[1]) : '';
+    ansicht = mep[0];
+  }
+  zeige();
+});
+richteStufenEin((praes) => {
+  $('praes').value = String(praes);
+  zeige();
+});
+
+// ---- Prüflingsdateien ----
+
+function uebernimm(dateien: { name: string; inhalt: string }[]): void {
+  const { meldungen, erster } = nimmAuf(dateien);
+  $('meldung').textContent = meldungen.join('\n');
+  if (erster >= 0) waehle(erster);
+}
+const lade = async (dateien: Iterable<File>): Promise<void> =>
+  uebernimm(await Promise.all([...dateien].map(async (d) => ({ name: d.name, inhalt: await d.text() }))));
+
+$('laden').addEventListener('click', () => $('datei').click());
+$('datei').addEventListener('change', () => {
+  const dateien = [...($('datei').files ?? [])];
+  $('datei').value = '';
+  void lade(dateien);
+});
+addEventListener('dragover', (ev) => {
+  ev.preventDefault();
+  document.body.classList.add('zieh');
+});
+addEventListener('dragleave', (ev) => {
+  if (!ev.relatedTarget) document.body.classList.remove('zieh');
+});
+addEventListener('drop', (ev) => {
+  ev.preventDefault();
+  document.body.classList.remove('zieh');
+  if (ev.dataTransfer?.files.length) void lade(ev.dataTransfer.files);
+});
+$('chips').addEventListener('click', (ev) => {
+  const knopf = (ev.target as Element).closest<HTMLElement>('button');
+  if (!knopf) return;
+  const i = Number(knopf.dataset.i);
+  waehle(i);
+  $('chips').querySelectorAll('button')[i]?.focus();
+});
+
+// ---- Beispiele, nur beim Entwickeln ----
+
+if (import.meta.env.DEV) {
+  $('probe').hidden = false;
+  $('faelle').innerHTML = FAELLE.map((f, i) => `<button type="button" data-i="${i}">${f.name}</button>`).join('');
+  $('faelle').addEventListener('click', (ev) => {
+    const f = FAELLE[Number((ev.target as HTMLElement).dataset.i)];
+    if (!f) return;
+    const t = leereTexte();
+    FELDER.forEach((k, i) => (t.punkte[k] = String(f.punkte[i])));
+    if (f.mep) t.mep[f.mep[0]] = String(f.mep[1]);
+    setze(t, fach(), -1);
+  });
+  $('muster').addEventListener('click', () => uebernimm(MUSTERDATEIEN));
+}
+
+setze(leereTexte(), 'FISI', -1);
