@@ -21,15 +21,18 @@ const UNTERTITEL = {
 const eingabefeld = (id: string): string => `<input id="${id}" inputmode="numeric" autocomplete="off" maxlength="3">`;
 
 $('fach').innerHTML = Object.entries(FACHRICHTUNGEN).map(([k, f]) => `<option value="${k}">${f[0]}</option>`).join('');
-const punktefeld = (k: string, name: string, untertitel: string): string =>
-  `<label for="${k}"><b>${name}</b><span class="leise" id="u-${k}">${untertitel}</span>${eingabefeld(k)}<span class="note" id="n-${k}"></span></label>`;
+// MEP-Feld unter der Klausur, zu der es gehört
+const mepfeld = (k: MepBereich): string =>
+  `<label class="mep" id="m-${k}" for="mep-${k}" hidden><strong id="a-${k}"></strong><span class="leise" id="b-${k}"></span>${eingabefeld(`mep-${k}`)}</label>`;
+const punktefeld = (k: string, name: string, untertitel: string): string => {
+  const bereich = MEP_BEREICHE.find((m) => m === k);
+  return `<div class="spalte"><label for="${k}"><b>${name}</b><span class="leise" id="u-${k}">${untertitel}</span>${eingabefeld(k)}<span class="note" id="n-${k}"></span></label>${bereich ? mepfeld(bereich) : ''}</div>`;
+};
 // „projekt“ ersetzt Dokumentation und Präsentation, wenn das Projekt übernommen ist
 $('punkte').innerHTML = FELDER.map(
   (k) => punktefeld(k, FELDNAME[k], UNTERTITEL[k]) + (k === 'praes' ? punktefeld('projekt', 'Projekt', 'übernommen, Punkte laut Niederschrift') : ''),
 ).join('');
-$('meps').innerHTML = MEP_BEREICHE.map(
-  (k) => `<label class="mep" id="m-${k}" for="mep-${k}" hidden><span><strong id="a-${k}"></strong><span class="leise" id="b-${k}"></span></span>${eingabefeld(`mep-${k}`)}</label>`,
-).join('');
+for (const k of MEP_BEREICHE) $(`mep-${k}`).setAttribute('aria-label', `Erreichte MEP-Punkte in ${KURZ[k]}`);
 
 const UEBERNEHMBAR: Record<Uebernommen, string> = { t1: 'Teil 1', projekt: 'Projekt', t22: 'T22', t23: 'T23', wiso: 'WiSo' };
 const UEBERNOMMEN = Object.keys(UEBERNEHMBAR) as Uebernommen[];
@@ -115,8 +118,8 @@ function merkeAlles(): void {
 }
 
 function zeigeProjektfeld(texte: Texte, fest: boolean): void {
-  for (const k of ['doku', 'praes']) $(k).closest('label')!.hidden = fest;
-  $('projekt').closest('label')!.hidden = !fest;
+  for (const k of ['doku', 'praes']) $(k).closest<HTMLElement>('.spalte')!.hidden = fest;
+  $('projekt').closest<HTMLElement>('.spalte')!.hidden = !fest;
   const text = projektText(texte);
   const v = liesZahl(text);
   if ($('projekt').value !== text) $('projekt').value = text;
@@ -146,12 +149,12 @@ function zeigeFelder(texte: Texte, a: Antwort): void {
     $(`m-${k}`).hidden = !b || (!moeglich && v === null);
     $(`mep-${k}`).classList.toggle('falsch', v === 'falsch');
     if (!b) continue;
-    $(`a-${k}`).textContent = moeglich && !b.praesOffen ? `${KURZ[k]} ab ${mepAb(b.e, k)}` : `MEP ${KURZ[k]}`;
+    $(`a-${k}`).textContent = moeglich && !b.praesOffen ? `MEP ab ${mepAb(b.e, k)}` : 'MEP';
     $(`b-${k}`).textContent =
       v === 'falsch' ? 'nur 0 bis 100'
       : !moeglich ? 'nicht eingerechnet'
       : b.praesOffen ? `möglich bei Präsentation ${mepSpanne(b.e, k)!.join(' bis ')}`
-      : 'erreichte MEP-Punkte';
+      : 'erreichte Punkte';
   }
 }
 

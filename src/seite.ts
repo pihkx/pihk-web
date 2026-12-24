@@ -13,12 +13,9 @@ export const zelle = (inhalt: string | number, klasse = ''): string => `<span cl
 export const ablesen = (zeilen: [string, number, number, string][]): string =>
   zeilen.map(([name, exakt, wert, n]) => zelle(name) + zelle(`${komma(exakt)} gerundet`, 'leise') + `<b>${wert}</b>` + zelle(n)).join('');
 
-// Kennzeichnet, ob eine Simulation von den eingetragenen Punkten abweicht
-export function kennzeichne(hinweisId: string, knopfId: string, weichtAb: boolean, eingetragen: string): void {
-  $(hinweisId).textContent = weichtAb ? `Nur simuliert. Eingetragen: ${eingetragen}.` : 'Entspricht den eingetragenen Punkten.';
-  $(hinweisId).classList.toggle('weichtab', weichtAb);
-  $(knopfId).hidden = !weichtAb;
-}
+// Simulierter Wert neben dem eingetragenen: „Präsentation 55 statt 48“
+export const statt = (name: string, simuliert: number, echt: number | null): string =>
+  echt === simuliert ? `${name} ${echt} wie eingetragen` : `${name} <i>${simuliert}</i> ${echt === null ? '(noch nicht eingetragen)' : `statt ${echt}`}`;
 
 // Beschriftung 0, 10, … 100
 export const achse = (stil: (v: number) => string): string =>

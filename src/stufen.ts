@@ -1,8 +1,8 @@
 // Ansicht "Nur Präsentation": Regler und Stufentabelle, immer ohne MEP gerechnet
 import { REGELN } from './regeln';
 import { MEP_BEREICHE, mepZulaessig, note, rechne, type Ergebnis } from './rechner';
-import { eingetragen, type Antwort } from './antwort';
-import { $, ablesen, achse, kennzeichne, spanne } from './seite';
+import type { Antwort } from './antwort';
+import { $, ablesen, achse, spanne, statt } from './seite';
 
 type Art = 'ja' | 'mepz' | 'nein'; // zugleich CSS-Klasse
 const TEXT: Record<Art, string> = { ja: 'bestanden', mepz: 'MEP möglich', nein: 'nicht bestanden' };
@@ -16,17 +16,18 @@ interface Stufe {
 }
 
 let stufen: Stufe[] = [];
-let praes: number | null = null;
-let antwort: Antwort | null = null;
+let sim: number | null = null; // null: nichts simuliert
+let echt: number | null = null; // eingetragene Präsentation
+let start = 50; // Reglerstellung, solange nichts simuliert ist
 
 export const vergissRegler = (): void => {
-  praes = null;
+  sim = null;
 };
 
 export function zeigeStufen(a: Antwort): void {
-  antwort = a;
   const { e, praesOffen, ohneAb } = a.basis!;
-  praes ??= praesOffen ? (ohneAb >= 0 ? ohneAb : 50) : e.praes;
+  echt = praesOffen ? null : e.praes;
+  start = echt ?? (ohneAb >= 0 ? ohneAb : 50);
   const P = REGELN.projekt;
   stufen = Array.from({ length: 101 }, (_, i) => {
     const x = { ...e, praes: i };
@@ -46,6 +47,9 @@ export function zeigeStufen(a: Antwort): void {
   $('zonen').innerHTML = zonen
     .map((z) => `<i class="${z.art}" style="left:${ort(z.von - 0.5)};right:calc(100% - ${ort(z.bis === 100 ? 100 : z.bis + 0.5)})"></i>`)
     .join('');
+  $('festskala').hidden = echt === null;
+  if (echt !== null) $('festskala').style.left = `calc(10px + (100% - 20px)*${echt / 100})`;
+  $('echtskala').textContent = `eingetragen: Präsentation ${echt ?? 'noch offen'}`;
   $('bereiche').innerHTML = zonen.map((z) => `<span style="--f:${FARBE[z.art]}">${spanne(z.von, z.bis)}: ${TEXT[z.art]}</span>`).join('');
 
   const noten = (s: Stufe): string[] => [s.r.w.projekt, s.r.teil2, s.r.gesamt].map(note);
@@ -60,23 +64,25 @@ export function zeigeStufen(a: Antwort): void {
 }
 
 function zeigePunkt(): void {
-  const s = stufen[praes ?? 0]!;
+  const aktiv = sim !== null && sim !== echt;
+  const s = stufen[aktiv ? sim! : start]!;
   const { r } = s;
+  $('v-praes').classList.toggle('ruhe', !aktiv);
   $('regler').value = String(s.praes);
   $('regler').setAttribute('aria-valuetext', `${s.praes} Punkte, ${TEXT[s.art]}`);
-  $('simkopf').textContent = `Bei ${s.praes} Punkten: ${TEXT[s.art]}`;
-  const b = antwort!.basis!;
-  kennzeichne('simhinweis', 'nimm', b.praesOffen || s.praes !== b.e.praes || antwort!.mepZaehlt, eingetragen(antwort!));
+  $('simkopf').textContent = aktiv ? `Simuliert: ${TEXT[s.art]}` : 'Noch nichts simuliert';
+  $('simhinweis').innerHTML = aktiv ? statt('Präsentation', s.praes, echt) : 'Zum Ausprobieren den Regler verschieben oder eine Zeile anklicken.';
+  for (const id of ['lesen', 'simzurueck', 'nimm']) $(id).hidden = !aktiv;
   $('lesen').innerHTML = ablesen([
     ['Projekt', s.exakt, r.w.projekt, note(r.w.projekt)],
     ['Teil 2', r.summe2 / r.teiler2, r.teil2, note(r.teil2)],
     ['Gesamt', r.summe / r.teiler, r.gesamt, note(r.gesamt)],
   ]);
-  $('nimm').textContent = `Präsentation ${s.praes} eintragen`;
+  $('nimm').textContent = `Präsentation ${s.praes} als echte Punkte eintragen`;
   let hier: HTMLElement | null = null;
   for (const t of $<HTMLTableElement>('stufen').querySelectorAll<HTMLElement>('tr[data-ab]')) {
     t.classList.remove('hier');
-    if (Number(t.dataset.ab) <= s.praes) hier = t;
+    if ((aktiv || echt !== null) && Number(t.dataset.ab) <= s.praes) hier = t;
   }
   hier?.classList.add('hier');
 }
@@ -84,16 +90,20 @@ function zeigePunkt(): void {
 export function richteStufenEin(eintragen: (praes: number) => void): void {
   $('achse').innerHTML = achse((v) => `left:${v}%`);
   $('regler').addEventListener('input', () => {
-    praes = Number($('regler').value);
+    sim = Number($('regler').value);
     zeigePunkt();
   });
   $('stufen').addEventListener('click', (ev) => {
     const zeile = (ev.target as Element).closest<HTMLElement>('tr[data-ab]');
     if (!zeile) return;
-    praes = Number(zeile.dataset.ab);
+    sim = Number(zeile.dataset.ab);
     zeigePunkt();
   });
   $('nimm').addEventListener('click', () => {
-    if (praes !== null) eintragen(praes);
+    if (sim !== null) eintragen(sim);
+  });
+  $('simzurueck').addEventListener('click', () => {
+    vergissRegler();
+    zeigePunkt();
   });
 }

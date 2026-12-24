@@ -1,6 +1,8 @@
 # Stand
 
-24.12.2026, Version 0.7.0: Bei übernommenem Projekt genügt die gedruckte Projektpunktzahl.
+24.12.2026, Version 0.8.0: Eingetragene und simulierte Punkte sind getrennt: eigener Bereich „Was wäre, wenn?“, feste blaue Markierung für Eingetragenes, MEP-Feld unter der Klausur, Rechenweg zum Aufklappen.
+
+0.7.0: Bei übernommenem Projekt genügt die gedruckte Projektpunktzahl.
 
 0.6.0: Wiederholer mit übernommenen Bereichen, Rechenweg in der Reihenfolge der Niederschrift.
 

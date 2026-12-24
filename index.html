@@ -40,6 +40,7 @@
           <p id="angaben" class="leise"></p>
           <p id="meldung" role="status"></p>
         </section>
+        <h2 class="echt">Eingetragene Punkte</h2>
         <div class="punkte" id="punkte"></div>
         <div class="wdh">
           <label for="wdh"><input type="checkbox" id="wdh" />Wiederholungsprüfung</label>
@@ -55,9 +56,9 @@
     <section class="band" id="antwort" data-s="offen">
       <div class="innen">
         <div>
+          <p class="herkunft">Mit den eingetragenen Punkten</p>
           <p class="gross" id="satz" aria-live="polite"></p>
           <p id="zusatz"></p>
-          <div class="meps" id="meps"></div>
           <p id="hinweis" style="margin-top: 12px; max-width: 65ch"></p>
         </div>
         <div id="stand">
@@ -67,9 +68,25 @@
       </div>
     </section>
 
+    <section class="band" id="weg">
+      <details class="innen">
+        <summary><h2>Rechenweg für die Niederschrift</h2></summary>
+        <p id="weggrundlage" style="margin-top: 12px"></p>
+        <p id="weglegende" style="margin-top: 4px"></p>
+        <div class="scroll" style="margin-top: 12px"><table id="rechnung"></table></div>
+        <p class="leise" style="margin-top: 14px; max-width: 75ch">
+          Jede Stufe wird kaufmännisch auf ganze Punkte gerundet, erst dann wird weiter gewichtet. Notengrenzen: 92 sehr gut, 81
+          gut, 67 befriedigend, 50 ausreichend, 30 mangelhaft, darunter ungenügend.
+        </p>
+      </details>
+    </section>
+
     <section class="band" id="simulation">
       <div class="innen">
-        <h2>Präsentation gegen Ergänzungsprüfung</h2>
+        <h2>Was wäre, wenn?</h2>
+        <p style="margin-top: 8px; max-width: 75ch">
+          Nur zum Ausprobieren. Die eingetragenen Punkte oben ändern sich dadurch nicht.
+        </p>
         <p id="simleer" class="leise" style="margin-top: 10px">
           Die Simulation erscheint, sobald Teil 1, Dokumentation, T22, T23 und WiSo eingetragen sind.
         </p>
@@ -85,25 +102,34 @@
                     <canvas id="bild" width="101" height="101"></canvas
                     ><svg viewBox="0 0 101 101" preserveAspectRatio="none" aria-hidden="true">
                       <path id="grenze" stroke-width="3" />
-                      <path id="kreuz" stroke-width="1" stroke-dasharray="5 4" />
+                      <path id="festrand" stroke-width="7" />
+                      <path id="festlinie" stroke-width="3" />
+                      <path id="kreuz" stroke-width="2" stroke-dasharray="5 4" />
                     </svg>
+                    <div id="festpunkt"></div>
                     <div id="kreis"></div>
                   </div>
                   <div class="xachse" id="xachse"></div>
                   <div class="xtitel">Punkte Präsentation + Fachgespräch</div>
                 </div>
                 <div class="bereiche" id="legende"></div>
-                <div class="zug">
+                <div class="marken"><span class="m-echt" id="echttext"></span><span class="m-sim">simuliert</span></div>
+                <div class="zug" id="zug">
                   <label for="rp">Präsentation</label><input type="range" id="rp" min="0" max="100" /><b id="wp"></b
                   ><label for="rm" id="lm"></label><input type="range" id="rm" min="0" max="100" /><b id="wm"></b>
                 </div>
               </div>
               <div>
-                <p class="gross" id="kartenkopf" style="font-size: 24px"></p>
-                <p class="nursim" id="kartenhinweis"></p>
+                <div class="simfeld" id="kartensim">
+                  <p class="gross" id="kartenkopf" style="font-size: 24px"></p>
+                  <p id="kartenhinweis"></p>
+                  <div class="lesen" id="kartenlesen"></div>
+                  <div class="zeile">
+                    <button type="button" id="kartenzurueck">Zurück zu den eingetragenen Punkten</button>
+                    <button type="button" id="kartenimm"></button>
+                  </div>
+                </div>
                 <p id="kartentext"></p>
-                <div class="lesen" id="kartenlesen"></div>
-                <button type="button" id="kartenimm"></button>
                 <label style="display: flex; gap: 10px; align-items: center; min-height: 44px; margin-top: 8px"
                   ><input type="checkbox" id="notenfarbe" style="width: 20px; height: 20px; accent-color: var(--ink)" />Nach
                   Gesamtnote einfärben</label
@@ -116,16 +142,23 @@
             <p class="leise" style="margin-bottom: 8px">Ohne Ergänzungsprüfung gerechnet.</p>
             <div class="skala">
               <div class="zonen" id="zonen"></div>
+              <div id="festskala"></div>
               <input type="range" id="regler" min="0" max="100" aria-label="Punkte in der Simulation" />
             </div>
             <div class="achse" id="achse"></div>
             <div class="bereiche" id="bereiche"></div>
+            <div class="marken"><span class="m-echt" id="echtskala"></span><span class="m-sim">simuliert</span></div>
             <div class="zwei">
               <div>
-                <p class="gross" id="simkopf" style="font-size: 24px"></p>
-                <p class="nursim" id="simhinweis"></p>
-                <div class="lesen" id="lesen"></div>
-                <button type="button" id="nimm"></button>
+                <div class="simfeld" id="stufensim">
+                  <p class="gross" id="simkopf" style="font-size: 24px"></p>
+                  <p id="simhinweis"></p>
+                  <div class="lesen" id="lesen"></div>
+                  <div class="zeile">
+                    <button type="button" id="simzurueck">Zurück zu den eingetragenen Punkten</button>
+                    <button type="button" id="nimm"></button>
+                  </div>
+                </div>
               </div>
               <div>
                 <div class="scroll"><table id="stufen"></table></div>
@@ -136,21 +169,6 @@
       </div>
     </section>
 
-    <section class="band" id="weg">
-      <div class="innen">
-        <h2>Rechenweg der eingetragenen Punkte</h2>
-        <p id="weggrundlage" style="margin-top: 8px"></p>
-        <p id="weglegende" style="margin-top: 4px"></p>
-        <div class="scroll" style="margin-top: 12px"><table id="rechnung"></table></div>
-        <p class="leise" style="margin-top: 14px; max-width: 75ch">
-          Jede Stufe wird kaufmännisch auf ganze Punkte gerundet, erst dann wird weiter gewichtet. Notengrenzen: 92 sehr gut, 81
-          gut, 67 befriedigend, 50 ausreichend, 30 mangelhaft, darunter ungenügend.
-        </p>
-        <p class="leise" style="margin-top: 8px; max-width: 75ch">
-          Alles bleibt auf diesem Rechner, die Seite sendet nichts. Neuladen löscht nichts, mit dem Schließen des Tabs ist aber alles weg, was nicht als Datei gespeichert ist.
-        </p>
-      </div>
-    </section>
     <footer class="band" id="pruefung">
       <div class="innen fuss">
         <div>
@@ -168,6 +186,10 @@
           <p>
             Freie Software unter der GPL-3.0, ohne Gewähr. <a id="quelltext" href="#"></a> ·
             <a href="./lizenzen.txt">Lizenzen</a>
+          </p>
+          <p>
+            Alles bleibt auf diesem Rechner, die Seite sendet nichts. Neuladen löscht nichts, mit dem Schließen des Tabs ist aber
+            alles weg, was nicht als Datei gespeichert ist.
           </p>
           <p>Privates Projekt, kein Angebot der IHK. Maßgeblich ist die Niederschrift.</p>
         </div>
