@@ -124,6 +124,18 @@ function ohnePraesentation(a: Antwort, e: Eingabe, ohneAb: number, karten: MepBe
   }
 }
 
+// Sagt, ab welcher Präsentation es mit und ohne MEP reichen würde
+function warumKeineMep(karten: MepBereich[], e: Eingabe, ohneAb: number): string {
+  if (karten.length) {
+    const ab = Math.min(...karten.map((k) => mepSpanne(e, k)![0]));
+    const ohne = ohneAb >= 0 ? `, ohne MEP ab ${ohneAb}` : '';
+    return `Bei ${e.praes} Punkten in ${PF} hilft auch eine MEP mit 100 Punkten nicht. Bestehen wäre mit MEP erst ab ${ab} Punkten möglich${ohne}.`;
+  }
+  return ohneAb >= 0
+    ? `Eine MEP kann hier nicht helfen. Nötig wären ${ohneAb} Punkte in ${PF}, es sind ${e.praes}.`
+    : `Auch 100 Punkte in ${PF} und eine MEP würden nicht reichen.`;
+}
+
 function mitPraesentation(a: Antwort, e: Eingabe, ohneAb: number, zulaessig: MepBereich[]): void {
   a.mepZaehlt = a.mep !== null && zulaessig.includes(a.mep.bereich);
   const r = a.mep && a.mepZaehlt ? rechne(e, a.mep.bereich, a.mep.punkte) : rechne(e);
@@ -153,6 +165,6 @@ function mitPraesentation(a: Antwort, e: Eingabe, ohneAb: number, zulaessig: Mep
   } else {
     a.status = 'nicht';
     a.satz = 'Nicht bestanden';
-    a.zusatz = 'Auch eine MEP kann das nicht ändern.' + (ohneAb >= 0 ? ` Nötig wären ${ohneAb} Punkte in ${PF}, es sind ${e.praes}.` : '');
+    a.zusatz = warumKeineMep(a.basis!.karten, e, ohneAb);
   }
 }

@@ -5,6 +5,7 @@ SHA-256 über `src/regeln.ts` und `src/rechner.ts` der Originalversionen. Die Se
 | Version | SHA-256 |
 | --- | --- |
 | 0.4.0 | `9979b2455d7775c62cec6c9cd44fe83c445a348a2ae03af87fd4b5b792390acd` |
+| 0.4.1 | `9979b2455d7775c62cec6c9cd44fe83c445a348a2ae03af87fd4b5b792390acd` |
 
 ## Nachrechnen
 

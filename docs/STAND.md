@@ -1,6 +1,8 @@
 # Stand
 
-24.12.2026, Version 0.4.0: Name, GPL-3.0, Selbsttest gegen PIHKX, Fingerabdruck.
+24.12.2026, Version 0.4.1: „Nicht bestanden“ nennt, ab welcher Präsentation es mit und ohne MEP reichen würde; Simulation heißt „Angenommen“.
+
+0.4.0: Name, GPL-3.0, Selbsttest gegen PIHKX, Fingerabdruck.
 
 0.3.1: Unter dem Feld steht die schriftliche Note gestrichen und die Note mit MEP darunter.
 

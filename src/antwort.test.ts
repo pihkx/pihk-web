@@ -28,6 +28,14 @@ describe('Antwort', () => {
     expect(a).toMatchObject({ status: 'bestanden', mepZaehlt: false });
     expect(a.hinweis).toContain('nicht eingerechnet');
   });
+  it('sagt bei „Nicht bestanden“, ab wann es mit und ohne MEP reichen würde', () => {
+    expect(frage('48 50 40 45 52 51')).toMatchObject({
+      status: 'nicht',
+      zusatz: 'Bei 40 Punkten in Präsentation + Fachgespräch hilft auch eine MEP mit 100 Punkten nicht. Bestehen wäre mit MEP erst ab 43 Punkten möglich, ohne MEP ab 51.',
+    });
+    expect(frage('34 54 50 34 46 51').zusatz).toContain('mit MEP erst ab 55 Punkten möglich.');
+    expect(frage('10 10 10 20 20 20').zusatz).toBe('Auch 100 Punkte in Präsentation + Fachgespräch und eine MEP würden nicht reichen.');
+  });
   it('nennt, worauf der Rechenweg beruht', () => {
     expect(eingetragen(frage('34 54 50 34 46 51'))).toBe('Präsentation 50, keine MEP');
     expect(eingetragen(frage('34 54 - 34 46 51', ['t23', '76']))).toBe('Präsentation offen, MEP 76 in T23');

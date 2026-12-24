@@ -111,9 +111,10 @@ function zeigeKreuz(): void {
   $('kreis').style.top = `${(100.5 - mep) / 1.01}%`;
   $('rp').value = $('wp').textContent = String(praes);
   $('rm').value = $('wm').textContent = String(mep);
-  $('kartenkopf').textContent = `Präsentation ${praes}, MEP ${mep}: ${r.bestanden ? 'bestanden' : 'nicht bestanden'}`;
   const mepWieEingetragen = !mepGilt(z) || (a.mep?.bereich === bereich && a.mep.punkte === mep);
-  kennzeichne('kartenhinweis', 'kartenimm', a.basis!.praesOffen || praes !== e.praes || !mepWieEingetragen, eingetragen(a));
+  const weichtAb = a.basis!.praesOffen || praes !== e.praes || !mepWieEingetragen;
+  $('kartenkopf').textContent = `${weichtAb ? 'Angenommen: ' : ''}Präsentation ${praes}, MEP ${mep}, ${r.bestanden ? 'bestanden' : 'nicht bestanden'}`;
+  kennzeichne('kartenhinweis', 'kartenimm', weichtAb, eingetragen(a));
 
   const mitDieserMep = praesAbMitMep(e, bereich, mep);
   $('kartentext').innerHTML = [
