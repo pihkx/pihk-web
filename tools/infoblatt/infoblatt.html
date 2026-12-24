@@ -1,0 +1,62 @@
+<!doctype html>
+<!-- Vorlage für public/PIHK-Web-Infoblatt.pdf: im Browser öffnen und als PDF drucken (A4, Hintergründe an, ohne Kopf- und Fußzeilen) -->
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <title>PIHK-Web, Infoblatt</title>
+    <style>
+      @font-face { font-family: Outfit; font-weight: 100 900; src: url(../../node_modules/@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2); }
+      @font-face { font-family: Inter; font-weight: 100 900; src: url(../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2); }
+      @page { size: A4; margin: 0; }
+      * { box-sizing: border-box; margin: 0; }
+      body { width: 210mm; height: 296mm; padding: 13mm 17mm 11mm; display: flex; flex-direction: column; gap: 5mm; font: 11pt/1.38 Inter, sans-serif; color: #10223a; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      h1, h2 { font-family: Outfit, sans-serif; font-weight: 600; line-height: 1.1; }
+      h1 { font-size: 31pt; }
+      h2 { font-size: 14pt; margin-bottom: 1.5mm; }
+      .kopf { display: flex; gap: 10mm; justify-content: space-between; }
+      .kopf p { margin-top: 3mm; font-size: 12pt; max-width: 118mm; }
+      .qr { text-align: center; font-size: 11pt; font-weight: 600; white-space: nowrap; }
+      .qr img { width: 32mm; height: 32mm; display: block; margin: 0 auto 2mm; }
+      .bild { width: 100%; border: 1px solid #c9d5e1; border-radius: 2mm; display: block; }
+      .zwei { display: grid; grid-template-columns: 1.45fr 1fr; gap: 8mm; align-items: start; }
+      ol { padding-left: 6mm; }
+      li + li { margin-top: 1.2mm; }
+      .unten { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; }
+      footer { margin-top: auto; padding-top: 3mm; border-top: 1px solid #c9d5e1; font-size: 10pt; }
+      a { color: inherit; }
+    </style>
+  </head>
+  <body>
+    <div class="kopf">
+      <div>
+        <h1>Wie viele Punkte braucht er denn?</h1>
+        <p>PIHK-Web beantwortet diese Frage in der Abschlussprüfung der Fachinformatiker. Kostenlos, ohne Anmeldung und ohne Installation.</p>
+      </div>
+      <div class="qr"><img src="qr.svg" alt="QR-Code zur Seite" /><a href="https://pihkx.github.io/pihk-web/">pihkx.github.io/pihk-web</a></div>
+    </div>
+    <img class="bild" style="width: 158mm; align-self: center" src="../../docs/bild.png" alt="Eingetragene Punkte und die Antwort: MEP in T22 möglich, nötig 62 Punkte" />
+    <div class="zwei">
+      <div>
+        <h2>In drei Schritten</h2>
+        <ol>
+          <li><b>Punkte eintragen.</b> Teil 1, Dokumentation, T22, T23 und WiSo. Präsentation und Ergänzungsprüfung (MEP) dürfen offen bleiben.</li>
+          <li><b>Antwort lesen.</b> Die Seite nennt die nötigen Punkte und den Bereich, in dem eine MEP möglich ist.</li>
+          <li><b>Ausprobieren.</b> „Was wäre, wenn?“ zeigt jede Kombination aus Präsentation und MEP. Die eingetragenen Punkte bleiben dabei unverändert.</li>
+        </ol>
+        <p style="margin-top: 2.5mm">Dazu: Rechenweg für die Niederschrift und Dateien, um Prüflinge vorzubereiten.</p>
+      </div>
+      <img class="bild" style="border: 0; border-radius: 0" src="heatmap.png" alt="Heatmap: Präsentation gegen MEP" />
+    </div>
+    <div class="unten">
+      <div>
+        <h2>Datenschutz</h2>
+        <p>Punkte und Namen bleiben im Browser und werden nicht übertragen. Beim Aufruf speichert GitHub als Betreiber des Servers die IP-Adresse.</p>
+      </div>
+      <div>
+        <h2>Geprüfte Rechnung</h2>
+        <p>Die Seite vergleicht sich bei jedem Start mit dem Desktop-Programm PIHKX. Nur bei gleichen Ergebnissen steht oben „PIHKX-konform“.</p>
+      </div>
+    </div>
+    <footer>Privates Projekt von Frank Zimmermann, <a href="mailto:fz@zenmeister.de">fz@zenmeister.de</a>. Kein Angebot der IHK, ohne Gewähr. Maßgeblich ist die Niederschrift. Freie Software unter der GPL-3.0, Quelltext: <a href="https://github.com/pihkx/pihk-web">github.com/pihkx/pihk-web</a></footer>
+  </body>
+</html>

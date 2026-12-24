@@ -1,0 +1,33 @@
+name: Fehler oder Vorschlag
+description: Etwas rechnet falsch, ist unklar oder fehlt
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Diese Meldung ist öffentlich.** Bitte keine Namen, Prüflingsnummern oder Dateien echter Prüflinge, auch nicht auf Bildern.
+  - type: textarea
+    id: was
+    attributes:
+      label: Was ist aufgefallen?
+      description: Was wurde angezeigt, was wäre richtig oder besser?
+    validations:
+      required: true
+  - type: input
+    id: punkte
+    attributes:
+      label: Punkte zum Nachstellen
+      placeholder: Teil 1 48, Dokumentation 50, Präsentation 48, T22 45, T23 52, WiSo 51, MEP T22 62
+  - type: input
+    id: fassung
+    attributes:
+      label: Version und Browser
+      placeholder: 1.0.0, Safari auf dem Mac
+    validations:
+      required: true
+  - type: checkboxes
+    id: daten
+    attributes:
+      label: Datenschutz
+      options:
+        - label: Die Meldung enthält keine Daten echter Prüflinge.
+          required: true

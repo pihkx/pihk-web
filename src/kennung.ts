@@ -42,6 +42,10 @@ export function zeigeKennung(): void {
   setzeVerweis('pihkx', REFERENZ.name, REFERENZ.quelltext);
   setzeVerweis('quelltext', 'Quelltext', HERAUSGABE.quelltext);
   $('fassung').textContent = `${HERAUSGABE.name} ${version}${HERAUSGABE.geaendert ? ' (geändert)' : ''}, herausgegeben von ${HERAUSGABE.herausgeber}`;
+  for (const id of ['impressum', 'verantwortlich']) {
+    setzeVerweis(`${id}-mail`, HERAUSGABE.kontakt, `mailto:${HERAUSGABE.kontakt}`);
+    $(`${id}-name`).textContent = HERAUSGABE.herausgeber;
+  }
   $('fingerabdruck').textContent = FINGERABDRUCK.slice(0, 12);
   $('fingerabdruck').title = FINGERABDRUCK;
 }

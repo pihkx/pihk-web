@@ -1,16 +1,33 @@
 # PIHK-Web, der Prüfungs-Simulator
 
-Rechnet für die Abschlussprüfung der Fachinformatiker und beantwortet die Frage „Wie viele Punkte braucht er denn?“: für die Präsentation, für die mündliche Ergänzungsprüfung (MEP) und für beide zusammen.
+„Wie viele Punkte braucht er denn?“ PIHK-Web beantwortet das in der Abschlussprüfung der Fachinformatiker: für Präsentation und Fachgespräch, für die mündliche Ergänzungsprüfung (MEP) und für beide zusammen.
 
-- Punkte eintippen oder Prüflinge anlegen, als Datei speichern und wieder laden (gleiches Format wie PIHKX)
-- Heatmap Präsentation × MEP, in beiden Reihenfolgen nutzbar
-- PIHKX-konform: Der Rechenkern wird bei jedem Start mit Ergebnissen von [PIHKX](https://github.com/effzett/pihkx) 1.5.0 verglichen
-- Rechenweg wie in der IHK-Niederschrift Hannover, jede Stufe gerundet
-- läuft vollständig im Browser und sendet nichts; Prüflinge liegen nur in den selbst gespeicherten Dateien
+**[Seite öffnen](https://pihkx.github.io/pihk-web/)** · [Infoblatt zum Weitergeben (PDF)](https://pihkx.github.io/pihk-web/PIHK-Web-Infoblatt.pdf)
 
-In Arbeit. Privates Projekt, kein Angebot der IHK. Maßgeblich ist immer die Niederschrift.
+![Eingetragene Punkte, darunter die Antwort „MEP in T22 möglich, nötig 62 Punkte“](docs/bild.png)
 
-**Zur Seite: https://pihkx.github.io/pihk-web/**
+## So geht es
+
+1. **Punkte eintragen:** Teil 1, Dokumentation, T22, T23 und WiSo. Präsentation und MEP dürfen offen bleiben.
+2. **Antwort lesen:** Darunter steht, was zum Bestehen nötig ist und in welchem Bereich eine MEP möglich ist.
+3. **Ausprobieren:** „Was wäre, wenn?“ zeigt jede Kombination aus Präsentation und MEP. Die eingetragenen Punkte ändern sich dadurch nicht.
+
+Außerdem:
+
+- **Prüflinge vorbereiten:** anlegen, als Datei speichern und am Prüfungstag laden. Das Format ist dasselbe wie bei [PIHKX](https://github.com/effzett/pihkx).
+- **Rechenweg für die Niederschrift:** Rot ist, was von Hand einzutragen ist, gestrichen, was mit der MEP nicht mehr gilt. Vorlage ist die Niederschrift der IHK Hannover.
+- **Wiederholungsprüfung:** übernommene Bereiche ankreuzen.
+
+## Gut zu wissen
+
+- **Datenschutz:** Eingaben bleiben im Browser und werden nicht übertragen. Einzelheiten stehen unten auf der Seite.
+- **Geprüfte Rechnung:** Die Seite vergleicht sich bei jedem Start mit Ergebnissen von PIHKX 1.5.0. Nur wenn alle stimmen, erscheint „PIHKX-konform“.
+- **Speichern:** Chrome und Edge überschreiben dieselbe Datei. Safari und Firefox legen jedes Mal einen neuen Download an.
+- **Privates Projekt,** kein Angebot der IHK. Maßgeblich ist immer die Niederschrift.
+
+Fehler oder Vorschläge gern als [Meldung](https://github.com/pihkx/pihk-web/issues/new/choose). Meldungen sind öffentlich, deshalb **bitte keine Daten echter Prüflinge**.
+
+# Für Entwickler
 
 ## Starten
 
@@ -49,7 +66,7 @@ GPL-3.0, siehe [LICENSE](LICENSE). Zusätzliche Bedingungen stehen in [NOTICE](N
 Kopieren, anpassen und weitergeben ist ausdrücklich erwünscht. **Wer die Fassung ändert und weitergibt:**
 
 1. wählt einen anderen Namen, zum Beispiel „Prüfungsrechner Musterstadt“,
-2. trägt Name, Herausgeber, eigene Quelltext-Adresse und Änderung in `src/herausgabe.ts` ein,
+2. trägt Name, Herausgeber, Kontakt, eigene Quelltext-Adresse und Änderung in `src/herausgabe.ts` ein,
 3. bietet den geänderten Quelltext ebenfalls unter der GPL-3.0 an.
 
 **Eigene Seite aus einem Fork:** im Fork unter „Actions“ die Workflows einschalten, unter „Settings → Pages“ als Quelle „GitHub Actions“ wählen, dann einmal pushen. Die Seite liegt danach unter `https://<name>.github.io/<repo>/`.

@@ -4,6 +4,7 @@ export const HERAUSGABE = {
   name: 'PIHK-Web',
   untertitel: 'der Prüfungs-Simulator',
   herausgeber: 'Frank Zimmermann',
+  kontakt: 'fz@zenmeister.de', // steht im Impressum und in den Datenschutzhinweisen
   quelltext: 'https://github.com/pihkx/pihk-web',
 
   // Leer beim Original. Sonst kurz sagen, was wann geändert wurde, zum Beispiel:

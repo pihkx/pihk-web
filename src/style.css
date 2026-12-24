@@ -874,3 +874,16 @@ footer {
   height: 20px;
   accent-color: var(--ink);
 }
+
+#datenschutz {
+  max-width: 80ch;
+}
+.fuss > :has(> #datenschutz) {
+  grid-column: 1 / -1;
+}
+#datenschutz summary {
+  cursor: pointer;
+}
+#datenschutz summary h2 {
+  display: inline;
+}

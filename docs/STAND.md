@@ -1,6 +1,8 @@
 # Stand
 
-24.12.2026, Version 0.8.0: Eingetragene und simulierte Punkte sind getrennt: eigener Bereich „Was wäre, wenn?“, feste blaue Markierung für Eingetragenes, MEP-Feld unter der Klausur, Rechenweg zum Aufklappen.
+24.12.2026, Version 1.0.0: Erste fertige Version. Impressum, Datenschutzhinweise, Infoblatt, README für Prüfer, Vorlage für Meldungen.
+
+0.8.0: Eingetragene und simulierte Punkte sind getrennt: eigener Bereich „Was wäre, wenn?“, feste blaue Markierung für Eingetragenes, MEP-Feld unter der Klausur, Rechenweg zum Aufklappen.
 
 0.7.0: Bei übernommenem Projekt genügt die gedruckte Projektpunktzahl.
 
@@ -41,9 +43,11 @@
 
 - Rot im Rechenweg wie im Ausgabeblatt von PIHKX (`src/daten/ausgabeblatt.cpp`): Übernommene Bereiche druckt die IHK vor. Die Summen sind handschriftlich, wenn das Projekt neu bewertet wurde oder eine MEP dazukam. An der Rechnung ändert eine Wiederholung nichts.
 - Übernommenes Projekt: Gedruckt ist meist nur die Projektpunktzahl, Dokumentation und Präsentation sind leer. Die Seite zeigt dann ein Feld „Projekt“. In der Datei steht die Zahl bei Dokumentation und Präsentation, weil PIHKX beide Werte braucht; Projektpunkte und Note stimmen dadurch genau. Abweichende Einzelwerte aus einer geladenen Datei bleiben erhalten, solange niemand das Feld ändert.
+- Einsatz in der Prüfung: Laut Frank Zimmermann (24.12.2026) hat der Prüfungsausschuss auch während der Prüfung vollen Zugriff auf Internet und Hilfsmittel.
+- Impressum mit Name und E-Mail, ohne Anschrift (Entscheidung des Herausgebers). Beides kommt aus `src/herausgabe.ts`.
+- Infoblatt: Vorlage `tools/infoblatt/infoblatt.html`, im Browser als PDF drucken und als `public/PIHK-Web-Infoblatt.pdf` ablegen.
 
 ## Offen
 
 - Erst MEP, danach reicht die Präsentation auch ohne sie: Zählt die MEP für die Gesamtpunkte?
 - Eine Tabelle für den ganzen Prüfungstag einlesen?
-- Impressum und Datenschutzhinweis für die öffentliche Seite

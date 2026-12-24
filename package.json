@@ -1,7 +1,7 @@
 {
   "name": "pihk-web",
   "private": true,
-  "version": "0.8.0",
+  "version": "1.0.0",
   "description": "PIHK-Web – Prüfungs-Simulator für Fachinformatiker-Abschlussprüfungen",
   "license": "GPL-3.0-only",
   "author": "Frank Zimmermann",

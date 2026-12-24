@@ -2,7 +2,7 @@
 
 ## Gewichte, Grenzen, Bezeichnungen
 
-Zuerst Name und Änderung in `src/herausgabe.ts` eintragen (siehe README, „Lizenz“). Die Regeln stehen alle in `src/regeln.ts`. Danach:
+Zuerst Name, Herausgeber, Kontakt und Änderung in `src/herausgabe.ts` eintragen (siehe README, „Lizenz“). Liegt die Seite nicht bei GitHub Pages, auch die Datenschutzhinweise in `index.html` anpassen. Das Infoblatt in `public/` nennt das Original und muss ersetzt oder entfernt werden. Die Regeln stehen alle in `src/regeln.ts`. Danach:
 
 1. `npm test` ausführen. Nach einer echten Regeländerung schlagen Tests fehl, das ist gewollt.
 2. Neue Grenzfälle **von Hand** nachrechnen und in `src/rechner.test.ts` eintragen.
