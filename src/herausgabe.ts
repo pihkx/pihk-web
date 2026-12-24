@@ -4,7 +4,7 @@ export const HERAUSGABE = {
   name: 'PIHK-Web',
   untertitel: 'der Prüfungs-Simulator',
   herausgeber: 'Frank Zimmermann',
-  quelltext: 'https://github.com/effzett/pihk-web',
+  quelltext: 'https://github.com/pihkx/pihk-web',
 
   // Leer beim Original. Sonst kurz sagen, was wann geändert wurde, zum Beispiel:
   // 'Gewichte nach Verordnung 2030 angepasst, 01.08.2030, Erika Muster'

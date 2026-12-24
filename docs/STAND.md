@@ -27,8 +27,10 @@
 - Die gebaute Seite verbietet dem Browser jede Verbindung nach draußen (Content-Security-Policy in `vite.config.ts`).
 - Beispiele sind nur bei `npm run dev` sichtbar.
 
+- Hosting: GitHub Pages, https://pihkx.github.io/pihk-web/. Jeder Push auf `main` veröffentlicht, aber nur, wenn alle Tests bestehen (`.github/workflows/ci.yml`).
+
 ## Offen
 
 - Erst MEP, danach reicht die Präsentation auch ohne sie: Zählt die MEP für die Gesamtpunkte?
 - Eine Tabelle für den ganzen Prüfungstag einlesen?
-- Hosting: Probelauf auf zenmeister.de vorgeschlagen, später GitHub Pages
+- Impressum und Datenschutzhinweis für die öffentliche Seite

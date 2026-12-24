@@ -5,7 +5,7 @@
   "description": "PIHK-Web – Prüfungs-Simulator für Fachinformatiker-Abschlussprüfungen",
   "license": "GPL-3.0-only",
   "author": "Frank Zimmermann",
-  "homepage": "https://github.com/effzett/pihk-web",
+  "homepage": "https://github.com/pihkx/pihk-web",
   "type": "module",
   "scripts": {
     "dev": "vite",

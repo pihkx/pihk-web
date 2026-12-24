@@ -10,6 +10,8 @@ Rechnet für die Abschlussprüfung der Fachinformatiker und beantwortet die Frag
 
 In Arbeit. Privates Projekt, kein Angebot der IHK. Maßgeblich ist immer die Niederschrift.
 
+**Zur Seite: https://pihkx.github.io/pihk-web/**
+
 ## Starten
 
 Nötig ist Node.js 22 oder neuer.
@@ -49,5 +51,7 @@ Kopieren, anpassen und weitergeben ist ausdrücklich erwünscht. **Wer die Fassu
 1. wählt einen anderen Namen, zum Beispiel „Prüfungsrechner Musterstadt“,
 2. trägt Name, Herausgeber, eigene Quelltext-Adresse und Änderung in `src/herausgabe.ts` ein,
 3. bietet den geänderten Quelltext ebenfalls unter der GPL-3.0 an.
+
+**Eigene Seite aus einem Fork:** im Fork unter „Actions“ die Workflows einschalten, unter „Settings → Pages“ als Quelle „GitHub Actions“ wählen, dann einmal pushen. Die Seite liegt danach unter `https://<name>.github.io/<repo>/`.
 
 Prüfsummen der Originalversionen: [docs/pruefsummen.md](docs/pruefsummen.md).
