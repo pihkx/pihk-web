@@ -1,20 +1,35 @@
-// Geladene Prüflinge: nur im Arbeitsspeicher, nichts wird gespeichert
-import { beantworte, FELDER, leereTexte, type Status, type Texte } from './antwort';
+// Liste der Prüflinge: nur im Arbeitsspeicher, gesichert wird als Datei
+import { beantworte, FELDER, FELDNAME, leereTexte, liesZahl, type Status, type Texte } from './antwort';
+import { version } from '../package.json';
 import type { Fachrichtung } from './regeln';
-import { liesPruefling, type Prueflingsdatei } from './pruefling';
+import { dateiname, liesPruefling, schreibePruefling, type Prueflingsdatei, type Speicherbar } from './pruefling';
+import { MEP_BEREICHE } from './rechner';
 import { $ } from './seite';
 
 export interface Eintrag {
-  datei: string;
-  angaben: Prueflingsdatei;
+  datei: string; // Dateiname, leer bei neu angelegten Prüflingen
+  name: string;
+  nummer: string;
+  datum: string; // JJJJ-MM-TT oder leer
   fach: Fachrichtung;
   texte: Texte; // aktueller Stand der Eingaben
+  angaben: Pick<Prueflingsdatei, 'mep' | 'nullen' | 'wiederholung' | 'roh'>; // aus der Datei
+  gesichert: string; // Stand beim Laden oder letzten Speichern
 }
 
 export const liste: Eintrag[] = [];
 
 const FARBE: Record<Status, string> = { bestanden: 'var(--ja)', mep: 'var(--mep)', nicht: 'var(--nein)', offen: 'transparent' };
 const TEXT: Record<Status, string> = { bestanden: 'bestanden', mep: 'MEP möglich', nicht: 'nicht bestanden', offen: 'offen' };
+
+const stand = (p: Eintrag): string => JSON.stringify([p.name, p.nummer, p.datum, p.fach, p.texte]);
+export const istGeaendert = (p: Eintrag): boolean => stand(p) !== p.gesichert;
+export const ungesichert = (): boolean => liste.some(istGeaendert);
+
+function heute(): string {
+  const d = new Date();
+  return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((x) => String(x).padStart(2, '0')).join('-');
+}
 
 function alsTexte(p: Prueflingsdatei): Texte {
   const t = leereTexte();
@@ -23,28 +38,76 @@ function alsTexte(p: Prueflingsdatei): Texte {
   return t;
 }
 
+// Neuer Prüfling; Rückgabe: Index in der Liste
+export function legeAn(fach: Fachrichtung, texte: Texte): number {
+  const datum = liste.at(-1)?.datum || heute(); // meist derselbe Prüfungstag
+  liste.push({ datei: '', name: '', nummer: '', datum, fach, texte, angaben: { mep: null, nullen: [], wiederholung: null, roh: {} }, gesichert: '' });
+  return liste.length - 1;
+}
+
+export function entferne(i: number): void {
+  liste.splice(i, 1);
+}
+
 // Nimmt Dateien auf; liefert Meldungen und den ersten neuen Eintrag (-1: keiner)
 export function nimmAuf(dateien: { name: string; inhalt: string }[]): { meldungen: string[]; erster: number } {
   const meldungen: string[] = [];
   let erster = -1;
-  for (const { name, inhalt } of dateien) {
-    if (liste.some((x) => x.datei === name)) {
-      meldungen.push(`${name}: schon geladen, vorhandene Eingaben bleiben.`);
+  for (const { name: datei, inhalt } of dateien) {
+    if (liste.some((x) => x.datei === datei)) {
+      meldungen.push(`${datei}: schon in der Liste, vorhandene Eingaben bleiben.`);
       continue;
     }
     try {
-      const angaben = liesPruefling(inhalt);
-      liste.push({ datei: name, angaben, fach: angaben.fach, texte: alsTexte(angaben) });
+      const p = liesPruefling(inhalt);
+      const eintrag: Eintrag = { datei, name: p.name, nummer: p.nummer, datum: p.datum, fach: p.fach, texte: alsTexte(p), angaben: p, gesichert: '' };
+      eintrag.gesichert = stand(eintrag);
+      liste.push(eintrag);
       if (erster < 0) erster = liste.length - 1;
     } catch (fehler) {
-      meldungen.push(`${name}: ${fehler instanceof Error ? fehler.message : String(fehler)}.`);
+      meldungen.push(`${datei}: ${fehler instanceof Error ? fehler.message : String(fehler)}.`);
     }
   }
   return { meldungen, erster };
 }
 
+// Was in die Datei kommt; wirft bei unlesbaren Eingaben
+export function speicherbar(p: Eintrag): Speicherbar {
+  const lies = (text: string, name: string): number | null => {
+    const v = liesZahl(text);
+    if (v === 'falsch') throw new Error(`Nicht gespeichert. ${name}: nur ganze Punkte von 0 bis 100.`);
+    return v;
+  };
+  const punkte = Object.fromEntries(FELDER.map((k) => [k, lies(p.texte.punkte[k], FELDNAME[k])])) as Prueflingsdatei['punkte'];
+  const bereich = MEP_BEREICHE.find((k) => p.texte.mep[k].trim());
+  // Eine in PIHKX geplante MEP ohne Punkte bleibt geplant
+  const geplant = p.angaben.mep?.punkte === null ? p.angaben.mep : null;
+  const mep = bereich ? { bereich, punkte: lies(p.texte.mep[bereich], 'MEP') } : geplant;
+  return { fach: p.fach, punkte, mep, name: p.name.trim(), nummer: p.nummer.trim(), datum: p.datum, roh: p.angaben.roh };
+}
+
+// Speichert über den Download des Browsers; Rückgabe: Meldung
+export function speichere(p: Eintrag): string {
+  if (!p.name.trim() && !p.nummer.trim()) return 'Nicht gespeichert. Bitte Name oder Prüflingsnummer eintragen.';
+  let inhalt: string;
+  try {
+    inhalt = schreibePruefling(speicherbar(p), version);
+  } catch (fehler) {
+    return fehler instanceof Error ? fehler.message : String(fehler);
+  }
+  p.datei ||= dateiname({ name: p.name, nummer: p.nummer, datum: p.datum });
+  const adresse = URL.createObjectURL(new Blob([inhalt], { type: 'application/json' }));
+  const verweis = document.createElement('a');
+  verweis.href = adresse;
+  verweis.download = p.datei;
+  verweis.click();
+  setTimeout(() => URL.revokeObjectURL(adresse), 10_000);
+  p.gesichert = stand(p);
+  return `${p.datei} an den Browser übergeben, normalerweise im Ordner „Downloads“.`;
+}
+
 export function zeigeListe(aktuell: number): void {
-  $('leiste').hidden = !liste.length;
+  $('leer').hidden = liste.length > 0;
   // Namen kommen aus Dateien und werden nur als Text eingesetzt, nie als HTML
   $('chips').replaceChildren(
     ...liste.map((p, i) => {
@@ -53,21 +116,22 @@ export function zeigeListe(aktuell: number): void {
       const punkt = document.createElement('i');
       knopf.type = 'button';
       knopf.dataset.i = String(i);
-      knopf.title = TEXT[status];
+      knopf.title = TEXT[status] + (istGeaendert(p) ? ', nicht gespeichert' : '');
       knopf.setAttribute('aria-pressed', String(i === aktuell));
       punkt.className = 'punkt';
       punkt.style.background = FARBE[status];
-      knopf.append(punkt, p.angaben.name || p.angaben.nummer || p.datei);
+      knopf.append(punkt, (p.name || p.nummer || p.datei || 'Ohne Namen') + (istGeaendert(p) ? ' *' : ''));
       return knopf;
     }),
   );
-  const p = liste[aktuell]?.angaben;
-  $('person').textContent = p
-    ? [
-        p.nummer && `Prüflingsnummer ${p.nummer}`,
-        p.datum && p.datum.split('-').reverse().join('.'),
-        p.wiederholung && `Wiederholungsprüfung${p.wiederholung.length ? `, übernommen: ${p.wiederholung.join(', ')}` : ''}`,
-        p.nullen.length > 0 && `In der Datei 0 Punkte, hier als offen gelesen: ${p.nullen.join(', ')}`,
-      ].filter(Boolean).join(' · ')
-    : 'Kein Prüfling gewählt.';
+  const p = liste[aktuell];
+  $('person').hidden = !p;
+  for (const [id, wert] of [['p-name', p?.name], ['p-nummer', p?.nummer], ['p-datum', p?.datum]] as const)
+    if ($(id).value !== (wert ?? '')) $(id).value = wert ?? '';
+  const a = p?.angaben;
+  $('angaben').textContent = [
+    a?.wiederholung && `Wiederholungsprüfung${a.wiederholung.length ? `, übernommen: ${a.wiederholung.join(', ')}` : ''}`,
+    a && a.nullen.length > 0 && `In der Datei 0 Punkte, hier als offen gelesen: ${a.nullen.join(', ')}`,
+    ungesichert() && '* noch nicht gespeichert',
+  ].filter(Boolean).join(' · ');
 }

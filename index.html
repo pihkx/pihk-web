@@ -14,15 +14,30 @@
           <h1>Prüfungs-Simulator</h1>
           <label for="fach" class="leise">Fachrichtung</label
           ><select id="fach"></select>
-          <button id="laden" type="button">Prüflinge laden</button
-          ><input type="file" id="datei" accept=".json,application/json" multiple hidden />
           <button id="neu" type="button">Alles leeren</button><button id="zurueck" type="button" hidden>Zurückholen</button>
         </div>
-        <div id="leiste" hidden>
+        <section id="leiste" aria-labelledby="leistentitel">
+          <div class="zeile">
+            <h2 id="leistentitel">Prüflinge</h2>
+            <button id="anlegen" type="button"></button>
+            <button id="laden" type="button">Dateien laden</button
+            ><input type="file" id="datei" accept=".json,application/json" multiple hidden />
+          </div>
+          <p id="leer" class="leise">
+            Noch keine Prüflinge. Vorbereitete Dateien laden oder hierher ziehen, oder einen Prüfling anlegen. Zum schnellen Rechnen
+            reichen die Punkte unten.
+          </p>
           <div id="chips"></div>
-          <p id="person"></p>
-        </div>
-        <p id="meldung" role="status"></p>
+          <div id="person" hidden>
+            <label for="p-name">Name<input id="p-name" autocomplete="off" /></label>
+            <label for="p-nummer">Prüflingsnummer<input id="p-nummer" autocomplete="off" /></label>
+            <label for="p-datum">Prüfungstag<input id="p-datum" type="date" /></label>
+            <button id="speichern" type="button">Datei speichern</button>
+            <button id="entfernen" type="button">Aus der Liste nehmen</button>
+          </div>
+          <p id="angaben" class="leise"></p>
+          <p id="meldung" role="status"></p>
+        </section>
         <div class="punkte" id="punkte"></div>
         <div class="probe" id="probe" hidden>
           <span class="leise">Nur beim Entwickeln:</span><span id="faelle" style="display: contents"></span
@@ -122,8 +137,7 @@
           gut, 67 befriedigend, 50 ausreichend, 30 mangelhaft, darunter ungenügend.
         </p>
         <p class="leise" style="margin-top: 8px; max-width: 75ch">
-          Geladene Dateien liest nur der Browser. Die Seite speichert nichts und sendet nichts; beim Schließen oder Neuladen sind
-          alle Eingaben weg. Privates Projekt, kein Angebot der IHK.
+          Alles bleibt auf diesem Rechner, die Seite sendet nichts. Gespeichert wird nur, was du mit „Datei speichern“ sicherst. Beim Schließen oder Neuladen ist der Rest weg. Privates Projekt, kein Angebot der IHK.
         </p>
       </div>
     </section>

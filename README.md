@@ -2,10 +2,10 @@
 
 Prüfungs-Simulator für die Abschlussprüfung der Fachinformatiker. Er beantwortet die Frage „Wie viele Punkte braucht er denn?“: für die Präsentation, für die mündliche Ergänzungsprüfung (MEP) und für beide zusammen.
 
-- Punkte eintippen oder vorbereitete Prüflingsdateien von PIHKX laden
+- Punkte eintippen oder Prüflinge anlegen, als Datei speichern und wieder laden (gleiches Format wie PIHKX)
 - Heatmap Präsentation × MEP, in beiden Reihenfolgen nutzbar
 - Rechenweg wie in der IHK-Niederschrift Hannover, jede Stufe gerundet
-- läuft vollständig im Browser: speichert nichts, sendet nichts
+- läuft vollständig im Browser und sendet nichts; Prüflinge liegen nur in den selbst gespeicherten Dateien
 
 In Arbeit. Privates Projekt, kein Angebot der IHK. Maßgeblich ist immer die Niederschrift.
 
@@ -28,7 +28,7 @@ npm run preview  # fertige Seite ansehen
 | `src/regeln.ts` | Gewichte, Grenzen, Notenschlüssel, Fachrichtungen |
 | `src/rechner.ts` | Rechenkern, übertragen aus PIHKX |
 | `src/antwort.ts` | macht aus den Eingaben die Antwort oben auf der Seite |
-| `src/pruefling.ts` | liest Prüflingsdateien von PIHKX |
+| `src/pruefling.ts` | liest und schreibt Prüflingsdateien |
 | `src/karte.ts`, `src/stufen.ts`, `src/rechenweg.ts`, `src/liste.ts` | Teile der Oberfläche |
 | `src/main.ts` | Eingabe und Bedienung |
 | `tests/referenz.txt` | Vergleichswerte aus dem C++-Kern von PIHKX |

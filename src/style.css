@@ -149,25 +149,77 @@ input.falsch {
   font-size: 14px;
   text-align: center;
 }
+#leiste {
+  margin-top: 20px;
+  padding: 16px;
+  border: 1px solid var(--linie);
+  border-radius: 8px;
+}
+.zeile {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.zeile h2 {
+  font-size: 20px;
+  margin-right: auto;
+}
+#leer {
+  margin-top: 8px;
+  max-width: 75ch;
+}
 #chips {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 18px;
+}
+#chips:not(:empty) {
+  margin-top: 12px;
 }
 #chips button {
   display: flex;
   align-items: center;
   gap: 10px;
 }
-#chips button[aria-pressed="true"] {
+#chips button[aria-pressed='true'] {
   border: 2px solid var(--ink);
   font-weight: 600;
 }
 #person {
-  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+  margin-top: 14px;
+}
+#person label {
+  display: grid;
+  gap: 4px;
   font-size: 14px;
   color: var(--leise);
+}
+#person input {
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--linie);
+  border-radius: 6px;
+  background: var(--feld);
+  color: var(--ink);
+  font-size: 16px;
+}
+#p-name {
+  width: 260px;
+  max-width: 100%;
+}
+#p-nummer {
+  width: 160px;
+}
+#angaben {
+  margin-top: 10px;
+}
+#angaben:empty {
+  display: none;
 }
 #meldung {
   margin-top: 10px;

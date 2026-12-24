@@ -5,7 +5,7 @@ import { beantworte, FELDER, FELDNAME, KURZ, leereTexte, liesZahl, type Antwort,
 import { richteKarteEin, vergissKreuz, zeigeKarte } from './karte';
 import { richteStufenEin, vergissRegler, zeigeStufen } from './stufen';
 import { zeigeRechenweg } from './rechenweg';
-import { liste, nimmAuf, zeigeListe } from './liste';
+import { entferne, istGeaendert, legeAn, liste, nimmAuf, speichere, ungesichert, zeigeListe } from './liste';
 import { FAELLE, MUSTERDATEIEN } from './beispiele';
 import { $, zelle } from './seite';
 
@@ -46,9 +46,11 @@ function setze(t: Texte, f: Fachrichtung, index: number): void {
   aktuell = index;
   ansicht = null;
   papierkorb = null;
+  $('meldung').textContent = '';
   zeige();
 }
 
+const hatPunkte = (t: Texte): boolean => [...Object.values(t.punkte), ...Object.values(t.mep)].some(Boolean);
 const waehle = (i: number): void => setze(liste[i]!.texte, liste[i]!.fach, i);
 
 // ---- Anzeige ----
@@ -71,6 +73,8 @@ function zeige(): void {
   $('weg').hidden = !a.ergebnis;
   if (a.ergebnis && a.basis) zeigeRechenweg(a.basis.e, a.ergebnis, a.mepZaehlt ? a.mep : null);
   $('zurueck').hidden = !papierkorb;
+  $('neu').textContent = geladen ? 'Ohne Prüfling rechnen' : 'Alles leeren';
+  $('anlegen').textContent = !geladen && hatPunkte(texte) ? 'Eingaben als Prüfling übernehmen' : 'Neuer Prüfling';
   zeigeListe(aktuell);
 }
 
@@ -206,10 +210,14 @@ richteStufenEin((praes) => {
 
 // ---- Prüflingsdateien ----
 
+const melde = (text: string): void => {
+  $('meldung').textContent = text;
+};
+
 function uebernimm(dateien: { name: string; inhalt: string }[]): void {
   const { meldungen, erster } = nimmAuf(dateien);
-  $('meldung').textContent = meldungen.join('\n');
   if (erster >= 0) waehle(erster);
+  melde(meldungen.join('\n'));
 }
 const lade = async (dateien: Iterable<File>): Promise<void> =>
   uebernimm(await Promise.all([...dateien].map(async (d) => ({ name: d.name, inhalt: await d.text() }))));
@@ -238,6 +246,36 @@ $('chips').addEventListener('click', (ev) => {
   const i = Number(knopf.dataset.i);
   waehle(i);
   $('chips').querySelectorAll('button')[i]?.focus();
+});
+
+$('anlegen').addEventListener('click', () => {
+  // Frei eingetippte Punkte gehen in den neuen Prüfling über, sonst beginnt er leer
+  const i = legeAn(fach(), liste[aktuell] ? leereTexte() : lies());
+  waehle(i);
+  melde('');
+  $('p-name').focus();
+});
+for (const [id, feld] of [['p-name', 'name'], ['p-nummer', 'nummer'], ['p-datum', 'datum']] as const)
+  $(id).addEventListener('input', () => {
+    const p = liste[aktuell];
+    if (!p) return;
+    p[feld] = $(id).value;
+    zeigeListe(aktuell);
+  });
+$('speichern').addEventListener('click', () => {
+  const p = liste[aktuell];
+  if (p) melde(speichere(p));
+  zeigeListe(aktuell);
+});
+$('entfernen').addEventListener('click', () => {
+  const p = liste[aktuell];
+  if (!p || (istGeaendert(p) && !confirm('Dieser Prüfling hat ungespeicherte Änderungen. Trotzdem aus der Liste nehmen?'))) return;
+  entferne(aktuell);
+  melde('');
+  setze(leereTexte(), fach(), -1);
+});
+addEventListener('beforeunload', (ev) => {
+  if (ungesichert()) ev.preventDefault(); // Der Browser fragt nach, bevor Eingaben verloren gehen
 });
 
 // ---- Beispiele, nur beim Entwickeln ----

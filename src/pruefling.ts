@@ -1,4 +1,5 @@
-// Prüflingsdatei von PIHKX lesen (PIHKX: docs/dateiformate.md, Format 1)
+// Prüflingsdatei lesen und schreiben, Format 1 von PIHKX (dort: docs/dateiformate.md).
+// Offene Punkte: PIHKX schreibt dafür 0, PIHK-Web schreibt null. PIHKX liest null als 0.
 import { FACHRICHTUNGEN, type Fachrichtung } from './regeln';
 import type { MepBereich } from './rechner';
 
@@ -12,7 +13,12 @@ export interface Prueflingsdatei {
   nummer: string;
   datum: string;
   wiederholung: string[] | null; // übernommene Bereiche oder null
+  // Inhalt der Datei. Was PIHK-Web nicht kennt (Ausschuss, Prüfer, Prüfungszeit),
+  // bleibt so beim Speichern erhalten.
+  roh: Record<string, unknown>;
 }
+
+export const PROGRAMM = 'PIHK-Web';
 
 type Objekt = Record<string, unknown>;
 const alsObjekt = (x: unknown): Objekt | null => (typeof x === 'object' && x !== null && !Array.isArray(x) ? (x as Objekt) : null);
@@ -40,13 +46,15 @@ export function liesPruefling(inhalt: string): Prueflingsdatei {
   const fach = text(o.regelwerk).replace(/-2020$/, '');
   if (!/-2020$/.test(text(o.regelwerk)) || !Object.hasOwn(FACHRICHTUNGEN, fach)) throw new Error(`unbekannte Fachrichtung „${text(o.regelwerk)}“`);
 
-  // PIHKX schreibt für nicht eingetragene Punkte eine 0, deshalb gilt eine 0 als offen.
+  // In Dateien von PIHKX gilt eine 0 als offen, in eigenen Dateien ist sie eine echte 0.
+  const nullIstOffen = !text(o.programm).startsWith(PROGRAMM);
   const p = alsObjekt(o.punkte) ?? {};
   const nullen: string[] = [];
   const feld = (schluessel: string, name: string): number | null => {
     const v = lesePunkte(p[schluessel], name);
-    if (v === 0) nullen.push(name);
-    return v || null;
+    if (v !== 0 || !nullIstOffen) return v;
+    nullen.push(name);
+    return null;
   };
   const punkte = {
     t1: feld('teil1', 'Teil 1'),
@@ -76,5 +84,40 @@ export function liesPruefling(inhalt: string): Prueflingsdatei {
     nummer: text(person.nummer),
     datum: text(o.datum),
     wiederholung: w ? (Array.isArray(w.uebernommen) ? w.uebernommen : []).map((k) => BEREICHE[text(k)] ?? String(k)) : null,
+    roh: o,
   };
+}
+
+// Angaben zum Speichern; roh ist der Inhalt der geladenen Datei oder {}
+export type Speicherbar = Pick<Prueflingsdatei, 'fach' | 'punkte' | 'mep' | 'name' | 'nummer' | 'datum' | 'roh'>;
+
+export function schreibePruefling(p: Speicherbar, version: string): string {
+  const { t1, doku, praes, t22, t23, wiso } = p.punkte;
+  const bereich = p.mep && Object.keys(MEP).find((k) => MEP[k] === p.mep!.bereich);
+  const inhalt = {
+    ausschuss: { id: '', name: '' },
+    pruefer: [],
+    pruefungszeitSekunden: 0,
+    ...p.roh,
+    format: 'pihkx-pruefling',
+    version: 1,
+    programm: `${PROGRAMM} ${version}`,
+    regelwerk: `${p.fach}-2020`,
+    pruefling: { name: p.name, nummer: p.nummer },
+    datum: p.datum,
+    punkte: { teil1: t1, doku, praesentation: praes, schrift1: t22, schrift2: t23, wiso },
+    mep: p.mep && { bereich, punkte: p.mep.punkte },
+  };
+  return `${JSON.stringify(inhalt, null, 2)}\n`;
+}
+
+// Dateiname nach dem Standardmuster von PIHKX: Name_JJJJMMTT_Nummer.json
+export function dateiname(p: Pick<Prueflingsdatei, 'name' | 'nummer' | 'datum'>): string {
+  const ohneVerbotene = (s: string): string => s.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '').trim();
+  const teile = [
+    ohneVerbotene(p.name).replace(/\s+/g, '_'),
+    /^\d{4}-\d{2}-\d{2}$/.test(p.datum) ? p.datum.replaceAll('-', '') : '',
+    ohneVerbotene(p.nummer).replace(/\s+/g, ''),
+  ].filter(Boolean);
+  return `${teile.join('_') || 'Pruefling'}.json`;
 }
