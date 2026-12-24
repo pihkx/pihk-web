@@ -41,6 +41,10 @@
           <p id="meldung" role="status"></p>
         </section>
         <div class="punkte" id="punkte"></div>
+        <div class="wdh">
+          <label for="wdh"><input type="checkbox" id="wdh" />Wiederholungsprüfung</label>
+          <div id="wdh-bereiche" role="group" aria-label="Aus früherer Prüfung übernommen" hidden></div>
+        </div>
         <div class="probe" id="probe" hidden>
           <span class="leise">Nur beim Entwickeln:</span><span id="faelle" style="display: contents"></span
           ><button type="button" id="muster">Drei Musterdateien laden</button>
@@ -70,6 +74,7 @@
           Die Simulation erscheint, sobald Teil 1, Dokumentation, T22, T23 und WiSo eingetragen sind.
         </p>
         <div id="sim">
+          <p id="fest" class="leise" style="margin-top: 8px" hidden></p>
           <div class="reiter" id="reiter"></div>
           <div id="v-karte">
             <div class="karte">

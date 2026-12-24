@@ -22,6 +22,17 @@ describe('Rechenweg als Vorlage für die Niederschrift', () => {
     expect(zeile(t, 'Gesamt')).toContain(`<s>49</s> ${hand(50)}`);
     for (const k of ['Teil 1', 'T23', 'WiSo']) expect(zeile(t, k)).not.toMatch(/hand|<s>/);
   });
+  it('Wiederholer mit übernommenem Projekt: ohne MEP ist nichts einzutragen', () => {
+    expect(rechenwegTabelle(e, rechne(e), null, true)).not.toMatch(/hand|<s>/);
+  });
+  it('Wiederholer mit übernommenem Projekt: mit MEP nur deren Zeile und die Summen', () => {
+    const t = rechenwegTabelle(e, rechne(e, 't22', 62), { bereich: 't22', punkte: 62 }, true);
+    expect(zeile(t, 'Projekt')).not.toMatch(/hand|<s>/);
+    expect(zeile(t, 'T22')).toContain(`<s>45</s> ${hand(51)}`);
+    expect(zeile(t, 'Gesamt')).toContain(`<s>49</s> ${hand(50)}`);
+    const gleich = rechenwegTabelle(e, rechne(e, 't22', 47), { bereich: 't22', punkte: 47 }, true);
+    expect(zeile(gleich, 'Teil 2')).toContain('<td class="z">49</td>');
+  });
   it('streicht nur, was sich ändert', () => {
     const t = rechenwegTabelle(e, rechne(e, 't22', 47), { bereich: 't22', punkte: 47 });
     expect(zeile(t, 'Teil 2')).toContain(`<td class="z">${hand(49)}</td>`);

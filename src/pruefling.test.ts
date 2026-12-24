@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dateiname, liesPruefling, schreibePruefling } from './pruefling';
+import { dateiname, liesPruefling, schreibePruefling, type Prueflingsdatei } from './pruefling';
 
 const datei = {
   format: 'pihkx-pruefling', version: 1, programm: 'PIHKX 1.5.0', regelwerk: 'FIAE-2020',
@@ -20,13 +20,20 @@ describe('Prüflingsdatei von PIHKX', () => {
     expect(lies().nullen).toEqual(['Präsentation']);
   });
   it('geplante MEP ohne Punkte', () => expect(lies({ mep: { bereich: 'wiso', punkte: null } }).mep).toEqual({ bereich: 'wiso', punkte: null }));
-  it('Wiederholungsprüfung', () => expect(lies({ wiederholung: { uebernommen: ['teil1', 'projekt'] } }).wiederholung).toEqual(['Teil 1', 'Projekt']));
+  it('Wiederholungsprüfung', () => expect(lies({ wiederholung: { uebernommen: ['teil1', 'projekt'] } }).wiederholung).toEqual(['t1', 'projekt']));
+  it('schreibt Wiederholer wie PIHKX und lässt das Feld sonst weg', () => {
+    const schreibe = (wiederholung: Prueflingsdatei['wiederholung']) => JSON.parse(schreibePruefling({ ...lies({ wiederholung: { uebernommen: ['wiso'] } }), wiederholung }, '1'));
+    expect(schreibe(['projekt', 't1']).wiederholung).toEqual({ uebernommen: ['teil1', 'projekt'] });
+    expect(schreibe([]).wiederholung).toEqual({ uebernommen: [] });
+    expect(schreibe(null)).not.toHaveProperty('wiederholung');
+  });
   it.each([
     [{ format: 'anderes' }, 'keine Prüflingsdatei'],
     [{ version: 2 }, 'unbekanntes Dateiformat'],
     [{ regelwerk: 'XY-2020' }, 'unbekannte Fachrichtung'],
     [{ punkte: { teil1: 101 } }, 'ungültiger Punktwert für Teil 1'],
     [{ punkte: { doku: 5.5 } }, 'ungültiger Punktwert für Dokumentation'],
+    [{ wiederholung: { uebernommen: ['xy'] } }, 'unbekannter übernommener Bereich'],
     [{ mep: { bereich: 'teil1', punkte: 5 } }, 'unbekannter Bereich'],
   ])('lehnt ab: %j', (aenderung, meldung) => expect(() => lies(aenderung)).toThrow(meldung));
   it('behält beim Speichern alles, was PIHK-Web nicht kennt', () => {

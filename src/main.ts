@@ -5,7 +5,8 @@ import { beantworte, eingetragen, FELDER, FELDNAME, KURZ, leereTexte, liesZahl, 
 import { richteKarteEin, vergissKreuz, zeigeKarte } from './karte';
 import { richteStufenEin, vergissRegler, zeigeStufen } from './stufen';
 import { zeigeRechenweg } from './rechenweg';
-import { entferne, istGeaendert, legeAn, liste, type Eintrag, nimmAuf, speichere, ungesichert, zeigeListe } from './liste';
+import { entferne, istGeaendert, legeAn, liste, type Eintrag, nimmAuf, projektFest, speichere, ungesichert, zeigeListe } from './liste';
+import type { Uebernommen } from './pruefling';
 import { ausDateien, ausZiehen, waehleDateien, type Datei } from './dateien';
 import { erinnere, merke } from './merker';
 import { zeigeKennung } from './kennung';
@@ -27,19 +28,27 @@ $('meps').innerHTML = MEP_BEREICHE.map(
   (k) => `<label class="mep" id="m-${k}" for="mep-${k}" hidden><span><strong id="a-${k}"></strong><span class="leise" id="b-${k}"></span></span>${eingabefeld(`mep-${k}`)}</label>`,
 ).join('');
 
+const UEBERNEHMBAR: Record<Uebernommen, string> = { t1: 'Teil 1', projekt: 'Projekt', t22: 'T22', t23: 'T23', wiso: 'WiSo' };
+const UEBERNOMMEN = Object.keys(UEBERNEHMBAR) as Uebernommen[];
+$('wdh-bereiche').innerHTML =
+  '<span class="leise">Übernommen:</span>' +
+  UEBERNOMMEN.map((k) => `<label for="wdh-${k}"><input type="checkbox" id="wdh-${k}">${UEBERNEHMBAR[k]}</label>`).join('');
+
 const eingaben = [...FELDER.map((k) => $(k)), ...MEP_BEREICHE.map((k) => $(`mep-${k}`))];
 let aktuell = -1; // Index in der Liste, -1: kein Prüfling
 let ansicht: Ansicht | null = null; // null: passende Ansicht selbst wählen
 let letzteEingabe = '';
-let papierkorb: { texte: Texte; fach: Fachrichtung; aktuell: number } | null = null;
+let papierkorb: { texte: Texte; fach: Fachrichtung; wiederholung: Uebernommen[] | null; aktuell: number } | null = null;
 
 interface Gemerkt {
   liste: Eintrag[];
   aktuell: number;
   texte: Texte;
   fach: Fachrichtung;
+  wiederholung?: Uebernommen[] | null; // fehlt bei Ständen vor 0.6.0
 }
 
+const liesWiederholung = (): Uebernommen[] | null => ($('wdh').checked ? UEBERNOMMEN.filter((k) => $(`wdh-${k}`).checked) : null);
 const fach = (): Fachrichtung => $<HTMLSelectElement>('fach').value as Fachrichtung;
 
 function lies(): Texte {
@@ -49,7 +58,9 @@ function lies(): Texte {
   return t;
 }
 
-function setze(t: Texte, f: Fachrichtung, index: number): void {
+function setze(t: Texte, f: Fachrichtung, index: number, wiederholung: Uebernommen[] | null): void {
+  $('wdh').checked = wiederholung !== null;
+  for (const k of UEBERNOMMEN) $(`wdh-${k}`).checked = wiederholung?.includes(k) ?? false;
   $<HTMLSelectElement>('fach').value = f;
   for (const k of FELDER) $(k).value = t.punkte[k];
   for (const k of MEP_BEREICHE) $(`mep-${k}`).value = t.mep[k];
@@ -61,7 +72,7 @@ function setze(t: Texte, f: Fachrichtung, index: number): void {
 }
 
 const hatPunkte = (t: Texte): boolean => [...Object.values(t.punkte), ...Object.values(t.mep)].some(Boolean);
-const waehle = (i: number): void => setze(liste[i]!.texte, liste[i]!.fach, i);
+const waehle = (i: number): void => setze(liste[i]!.texte, liste[i]!.fach, i, liste[i]!.wiederholung);
 
 // ---- Anzeige ----
 
@@ -71,8 +82,13 @@ function zeige(): void {
   if (geladen) {
     geladen.texte = texte;
     geladen.fach = fach();
+    geladen.wiederholung = liesWiederholung();
   }
-  const a = beantworte(texte);
+  const fest = projektFest(liesWiederholung());
+  $('wdh-bereiche').hidden = !$('wdh').checked;
+  const a = beantworte(texte, fest);
+  $('fest').hidden = !fest || !a.basis;
+  if (fest && a.basis) $('fest').textContent = `Das Projekt ist übernommen, die Präsentation steht mit ${a.basis.e.praes} Punkten fest. Andere Präsentationswerte sind hier nur theoretisch.`;
   zeigeFelder(texte, a);
   $('antwort').dataset.s = a.status;
   if ($('satz').textContent !== a.satz) $('satz').textContent = a.satz; // Vorleseprogramme melden nur Änderungen
@@ -81,7 +97,7 @@ function zeige(): void {
   zeigeStand(a);
   zeigeSimulation(a);
   $('weg').hidden = !a.ergebnis;
-  if (a.ergebnis && a.basis) zeigeRechenweg(a.basis.e, a.ergebnis, a.mepZaehlt ? a.mep : null);
+  if (a.ergebnis && a.basis) zeigeRechenweg(a.basis.e, a.ergebnis, a.mepZaehlt ? a.mep : null, fest);
   $('weggrundlage').textContent = `${eingetragen(a)}${a.mep && !a.mepZaehlt ? ' (nicht eingerechnet)' : ''}. Simulierte Werte zählen hier erst, wenn sie eingetragen sind.`;
   $('zurueck').hidden = !papierkorb;
   $('neu').textContent = geladen ? 'Ohne Prüfling rechnen' : 'Alles leeren';
@@ -92,7 +108,7 @@ function zeige(): void {
 
 // Zugriffe auf Dateien lassen sich nicht merken, nach dem Neuladen fragt Speichern einmal neu
 function merkeAlles(): void {
-  merke({ liste: liste.map((p) => ({ ...p, zugriff: undefined })), aktuell, texte: lies(), fach: fach() } satisfies Gemerkt);
+  merke({ liste: liste.map((p) => ({ ...p, zugriff: undefined })), aktuell, texte: lies(), fach: fach(), wiederholung: liesWiederholung() } satisfies Gemerkt);
 }
 
 function zeigeFelder(texte: Texte, a: Antwort): void {
@@ -195,16 +211,21 @@ for (const el of eingaben) {
 }
 
 $('fach').addEventListener('change', zeige);
+for (const id of ['wdh', ...UEBERNOMMEN.map((k) => `wdh-${k}`)])
+  $(id).addEventListener('change', () => {
+    papierkorb = null;
+    zeige();
+  });
 
 $('neu').addEventListener('click', () => {
-  const alt = { texte: lies(), fach: fach(), aktuell };
-  setze(leereTexte(), fach(), -1);
+  const alt = { texte: lies(), fach: fach(), wiederholung: liesWiederholung(), aktuell };
+  setze(leereTexte(), fach(), -1, null);
   papierkorb = alt;
   $('zurueck').hidden = false;
   $('t1').focus();
 });
 $('zurueck').addEventListener('click', () => {
-  if (papierkorb) setze(papierkorb.texte, papierkorb.fach, papierkorb.aktuell);
+  if (papierkorb) setze(papierkorb.texte, papierkorb.fach, papierkorb.aktuell, papierkorb.wiederholung);
 });
 
 $('reiter').addEventListener('click', (ev) => {
@@ -279,7 +300,7 @@ $('chips').addEventListener('click', (ev) => {
 
 $('anlegen').addEventListener('click', () => {
   // Frei eingetippte Punkte gehen in den neuen Prüfling über, sonst beginnt er leer
-  const i = legeAn(fach(), liste[aktuell] ? leereTexte() : lies());
+  const i = legeAn(fach(), liste[aktuell] ? leereTexte() : lies(), liste[aktuell] ? null : liesWiederholung());
   waehle(i);
   melde('');
   $('p-name').focus();
@@ -311,7 +332,7 @@ $('entfernen').addEventListener('click', () => {
   if (!p || (istGeaendert(p) && !confirm('Dieser Prüfling hat ungespeicherte Änderungen. Trotzdem aus der Liste nehmen?'))) return;
   entferne(aktuell);
   melde('');
-  setze(leereTexte(), fach(), -1);
+  setze(leereTexte(), fach(), -1, null);
 });
 addEventListener('beforeunload', (ev) => {
   if (ungesichert()) ev.preventDefault(); // Der Browser fragt nach, bevor Eingaben verloren gehen
@@ -328,12 +349,18 @@ if (import.meta.env.DEV) {
     const t = leereTexte();
     FELDER.forEach((k, i) => (t.punkte[k] = String(f.punkte[i])));
     if (f.mep) t.mep[f.mep[0]] = String(f.mep[1]);
-    setze(t, fach(), -1);
+    setze(t, fach(), -1, null);
   });
   $('muster').addEventListener('click', () => uebernimm(MUSTERDATEIEN));
 }
 
 zeigeKennung();
 const gemerkt = erinnere<Gemerkt>();
-if (gemerkt) liste.push(...gemerkt.liste);
-setze(gemerkt?.texte ?? leereTexte(), gemerkt?.fach ?? 'FISI', gemerkt?.aktuell ?? -1);
+for (const p of gemerkt?.liste ?? []) {
+  // Vor 0.6.0 standen übernommene Bereiche als Bezeichnung in angaben.wiederholung
+  const alt = (p.angaben as { wiederholung?: string[] | null }).wiederholung;
+  p.wiederholung ??= alt ? UEBERNOMMEN.filter((k) => alt.includes(UEBERNEHMBAR[k])) : null;
+  liste.push(p);
+}
+const start = liste[gemerkt?.aktuell ?? -1];
+setze(gemerkt?.texte ?? leereTexte(), gemerkt?.fach ?? 'FISI', gemerkt?.aktuell ?? -1, start ? start.wiederholung : (gemerkt?.wiederholung ?? null));

@@ -3,11 +3,11 @@ import { beantworte, eingetragen, FELDER, leereTexte, type Antwort } from './ant
 import type { MepBereich } from './rechner';
 import stil from './style.css?raw';
 
-function frage(punkte: string, mep?: [MepBereich, string]): Antwort {
+function frage(punkte: string, mep?: [MepBereich, string], projektFest = false): Antwort {
   const t = leereTexte();
   punkte.split(' ').forEach((p, i) => (t.punkte[FELDER[i]!] = p === '-' ? '' : p));
   if (mep) t.mep[mep[0]] = mep[1];
-  return beantworte(t);
+  return beantworte(t, projektFest);
 }
 
 describe('Antwort', () => {
@@ -35,6 +35,11 @@ describe('Antwort', () => {
     });
     expect(frage('34 54 50 34 46 51').zusatz).toContain('mit MEP erst ab 55 Punkten möglich.');
     expect(frage('10 10 10 20 20 20').zusatz).toBe('Auch 100 Punkte in Präsentation + Fachgespräch und eine MEP würden nicht reichen.');
+  });
+  it('Wiederholer mit übernommenem Projekt: keine Punkte für die Präsentation nennen', () => {
+    expect(frage('48 50 48 45 52 51', undefined, true)).toMatchObject({ status: 'mep', satz: 'MEP in T22 möglich, nötig 62 Punkte' });
+    for (const p of ['48 50 48 45 52 51', '48 50 60 45 52 51', '34 54 50 34 46 51']) expect(frage(p, undefined, true).zusatz).not.toContain('Fachgespräch');
+    expect(frage('48 50 - 45 52 51', undefined, true)).toMatchObject({ satz: 'Noch eine Punktzahl fehlt', basis: null });
   });
   it('nennt, worauf der Rechenweg beruht', () => {
     expect(eingetragen(frage('34 54 50 34 46 51'))).toBe('Präsentation 50, keine MEP');

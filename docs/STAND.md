@@ -1,6 +1,8 @@
 # Stand
 
-24.12.2026, Version 0.5.0: Rechenweg als Abschreibvorlage für die gedruckte Niederschrift: von Hand einzutragende Werte rot, mit MEP überholte Werte gestrichen.
+24.12.2026, Version 0.6.0: Wiederholer mit übernommenen Bereichen, Rechenweg in der Reihenfolge der Niederschrift.
+
+0.5.0: Rechenweg als Abschreibvorlage für die gedruckte Niederschrift: von Hand einzutragende Werte rot, mit MEP überholte Werte gestrichen.
 
 0.4.1: „Nicht bestanden“ nennt, ab welcher Präsentation es mit und ohne MEP reichen würde; Simulation heißt „Angenommen“.
 
@@ -32,6 +34,8 @@
 - Beispiele sind nur bei `npm run dev` sichtbar.
 
 - Hosting: GitHub Pages, https://pihkx.github.io/pihk-web/. Jeder Push auf `main` veröffentlicht, aber nur, wenn alle Tests bestehen (`.github/workflows/ci.yml`).
+
+- Rot im Rechenweg wie im Ausgabeblatt von PIHKX (`src/daten/ausgabeblatt.cpp`): Übernommene Bereiche druckt die IHK vor. Die Summen sind handschriftlich, wenn das Projekt neu bewertet wurde oder eine MEP dazukam. An der Rechnung ändert eine Wiederholung nichts.
 
 ## Offen
 

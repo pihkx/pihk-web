@@ -1,7 +1,10 @@
 // Prüflingsdatei lesen und schreiben, Format 1 von PIHKX (dort: docs/dateiformate.md).
 // Offene Punkte: PIHKX schreibt dafür 0, PIHK-Web schreibt null. PIHKX liest null als 0.
 import { FACHRICHTUNGEN, type Fachrichtung } from './regeln';
-import type { MepBereich } from './rechner';
+import type { MepBereich, Teil2Bereich } from './rechner';
+
+// Bereiche, die ein Wiederholer aus einer früheren Prüfung übernimmt
+export type Uebernommen = 't1' | Teil2Bereich;
 
 export interface Prueflingsdatei {
   fach: Fachrichtung;
@@ -12,7 +15,7 @@ export interface Prueflingsdatei {
   name: string;
   nummer: string;
   datum: string;
-  wiederholung: string[] | null; // übernommene Bereiche oder null
+  wiederholung: Uebernommen[] | null; // übernommene Bereiche; null: keine Wiederholungsprüfung
   // Inhalt der Datei. Was PIHK-Web nicht kennt (Ausschuss, Prüfer, Prüfungszeit),
   // bleibt so beim Speichern erhalten.
   roh: Record<string, unknown>;
@@ -25,13 +28,18 @@ type Objekt = Record<string, unknown>;
 const alsObjekt = (x: unknown): Objekt | null => (typeof x === 'object' && x !== null && !Array.isArray(x) ? (x as Objekt) : null);
 const text = (x: unknown): string => (typeof x === 'string' ? x : '');
 
-const BEREICHE: Record<string, string> = { teil1: 'Teil 1', projekt: 'Projekt', schrift1: 'T22', schrift2: 'T23', wiso: 'WiSo' };
+const BEREICHE: Record<string, Uebernommen> = { teil1: 't1', projekt: 'projekt', schrift1: 't22', schrift2: 't23', wiso: 'wiso' };
 const MEP: Record<string, MepBereich> = { schrift1: 't22', schrift2: 't23', wiso: 'wiso' };
 
 function lesePunkte(v: unknown, name: string): number | null {
   if (v === undefined || v === null) return null;
   if (typeof v !== 'number' || !Number.isInteger(v) || v < 0 || v > 100) throw new Error(`ungültiger Punktwert für ${name}`);
   return v;
+}
+
+function leseUebernommen(k: unknown): Uebernommen {
+  if (!Object.hasOwn(BEREICHE, text(k))) throw new Error(`unbekannter übernommener Bereich „${String(k)}“`);
+  return BEREICHE[text(k)]!;
 }
 
 export function liesPruefling(inhalt: string): Prueflingsdatei {
@@ -84,13 +92,13 @@ export function liesPruefling(inhalt: string): Prueflingsdatei {
     name: text(person.name),
     nummer: text(person.nummer),
     datum: text(o.datum),
-    wiederholung: w ? (Array.isArray(w.uebernommen) ? w.uebernommen : []).map((k) => BEREICHE[text(k)] ?? String(k)) : null,
+    wiederholung: w ? (Array.isArray(w.uebernommen) ? w.uebernommen : []).map(leseUebernommen) : null,
     roh: o,
   };
 }
 
 // Angaben zum Speichern; roh ist der Inhalt der geladenen Datei oder {}
-export type Speicherbar = Pick<Prueflingsdatei, 'fach' | 'punkte' | 'mep' | 'name' | 'nummer' | 'datum' | 'roh'>;
+export type Speicherbar = Pick<Prueflingsdatei, 'fach' | 'punkte' | 'mep' | 'wiederholung' | 'name' | 'nummer' | 'datum' | 'roh'>;
 
 export function schreibePruefling(p: Speicherbar, version: string): string {
   const { t1, doku, praes, t22, t23, wiso } = p.punkte;
@@ -108,6 +116,8 @@ export function schreibePruefling(p: Speicherbar, version: string): string {
     datum: p.datum,
     punkte: { teil1: t1, doku, praesentation: praes, schrift1: t22, schrift2: t23, wiso },
     mep: p.mep && { bereich, punkte: p.mep.punkte },
+    // undefined: Das Feld fehlt in der Datei, wenn es keine Wiederholungsprüfung ist
+    wiederholung: p.wiederholung ? { uebernommen: Object.keys(BEREICHE).filter((k) => p.wiederholung!.includes(BEREICHE[k]!)) } : undefined,
   };
   return `${JSON.stringify(inhalt, null, 2)}\n`;
 }

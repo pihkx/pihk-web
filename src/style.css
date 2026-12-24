@@ -725,3 +725,23 @@ footer {
   color: var(--leise);
   font-weight: 400;
 }
+
+/* Wiederholer */
+.wdh,
+#wdh-bereiche {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  align-items: center;
+}
+.wdh label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+}
+.wdh input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--ink);
+}

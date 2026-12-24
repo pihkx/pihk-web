@@ -2,7 +2,7 @@
 import { beantworte, FELDER, FELDNAME, leereTexte, liesZahl, type Status, type Texte } from './antwort';
 import { version } from '../package.json';
 import type { Fachrichtung } from './regeln';
-import { dateiname, liesPruefling, schreibePruefling, type Prueflingsdatei, type Speicherbar } from './pruefling';
+import { dateiname, liesPruefling, schreibePruefling, type Prueflingsdatei, type Speicherbar, type Uebernommen } from './pruefling';
 import { schreibe, type Datei } from './dateien';
 import { MEP_BEREICHE } from './rechner';
 import { $ } from './seite';
@@ -14,7 +14,8 @@ export interface Eintrag {
   datum: string; // JJJJ-MM-TT oder leer
   fach: Fachrichtung;
   texte: Texte; // aktueller Stand der Eingaben
-  angaben: Pick<Prueflingsdatei, 'mep' | 'nullen' | 'wiederholung' | 'roh'>; // aus der Datei
+  wiederholung: Uebernommen[] | null;
+  angaben: Pick<Prueflingsdatei, 'mep' | 'nullen' | 'roh'>; // aus der Datei
   gesichert: string; // Stand beim Laden oder letzten Speichern
   zugriff?: FileSystemFileHandle; // nur Chrome und Edge: Datei zum Überschreiben
 }
@@ -24,8 +25,10 @@ export const liste: Eintrag[] = [];
 const FARBE: Record<Status, string> = { bestanden: 'var(--ja)', mep: 'var(--mep)', nicht: 'var(--nein)', offen: 'transparent' };
 const TEXT: Record<Status, string> = { bestanden: 'bestanden', mep: 'MEP möglich', nicht: 'nicht bestanden', offen: 'offen' };
 
-const stand = (p: Eintrag): string => JSON.stringify([p.name, p.nummer, p.datum, p.fach, p.texte]);
+const stand = (p: Eintrag): string => JSON.stringify([p.name, p.nummer, p.datum, p.fach, p.texte, p.wiederholung]);
 export const istGeaendert = (p: Eintrag): boolean => stand(p) !== p.gesichert;
+// Projekt aus einer früheren Prüfung übernommen: Dokumentation und Präsentation stehen fest
+export const projektFest = (w: Uebernommen[] | null): boolean => w?.includes('projekt') ?? false;
 export const ungesichert = (): boolean => liste.some(istGeaendert);
 
 function heute(): string {
@@ -41,9 +44,9 @@ function alsTexte(p: Prueflingsdatei): Texte {
 }
 
 // Neuer Prüfling; Rückgabe: Index in der Liste
-export function legeAn(fach: Fachrichtung, texte: Texte): number {
+export function legeAn(fach: Fachrichtung, texte: Texte, wiederholung: Uebernommen[] | null): number {
   const datum = liste.at(-1)?.datum || heute(); // meist derselbe Prüfungstag
-  liste.push({ datei: '', name: '', nummer: '', datum, fach, texte, angaben: { mep: null, nullen: [], wiederholung: null, roh: {} }, gesichert: '' });
+  liste.push({ datei: '', name: '', nummer: '', datum, fach, texte, wiederholung, angaben: { mep: null, nullen: [], roh: {} }, gesichert: '' });
   return liste.length - 1;
 }
 
@@ -62,7 +65,7 @@ export function nimmAuf(dateien: Datei[]): { meldungen: string[]; erster: number
     }
     try {
       const p = liesPruefling(inhalt);
-      const eintrag: Eintrag = { datei, name: p.name, nummer: p.nummer, datum: p.datum, fach: p.fach, texte: alsTexte(p), angaben: p, gesichert: '', zugriff };
+      const eintrag: Eintrag = { datei, name: p.name, nummer: p.nummer, datum: p.datum, fach: p.fach, texte: alsTexte(p), wiederholung: p.wiederholung, angaben: { mep: p.mep, nullen: p.nullen, roh: p.roh }, gesichert: '', zugriff };
       eintrag.gesichert = stand(eintrag);
       liste.push(eintrag);
       if (erster < 0) erster = liste.length - 1;
@@ -85,7 +88,7 @@ export function speicherbar(p: Eintrag): Speicherbar {
   // Eine in PIHKX geplante MEP ohne Punkte bleibt geplant
   const geplant = p.angaben.mep?.punkte === null ? p.angaben.mep : null;
   const mep = bereich ? { bereich, punkte: lies(p.texte.mep[bereich], 'MEP') } : geplant;
-  return { fach: p.fach, punkte, mep, name: p.name.trim(), nummer: p.nummer.trim(), datum: p.datum, roh: p.angaben.roh };
+  return { fach: p.fach, punkte, mep, wiederholung: p.wiederholung, name: p.name.trim(), nummer: p.nummer.trim(), datum: p.datum, roh: p.angaben.roh };
 }
 
 // Speichert den Prüfling; Rückgabe: Meldung
@@ -114,7 +117,7 @@ export function zeigeListe(aktuell: number): void {
   // Namen kommen aus Dateien und werden nur als Text eingesetzt, nie als HTML
   $('chips').replaceChildren(
     ...liste.map((p, i) => {
-      const status = beantworte(p.texte).status;
+      const status = beantworte(p.texte, projektFest(p.wiederholung)).status;
       const knopf = document.createElement('button');
       const punkt = document.createElement('i');
       knopf.type = 'button';
@@ -133,7 +136,6 @@ export function zeigeListe(aktuell: number): void {
     if ($(id).value !== (wert ?? '')) $(id).value = wert ?? '';
   const a = p?.angaben;
   $('angaben').textContent = [
-    a?.wiederholung && `Wiederholungsprüfung${a.wiederholung.length ? `, übernommen: ${a.wiederholung.join(', ')}` : ''}`,
     a && a.nullen.length > 0 && `In der Datei 0 Punkte, hier als offen gelesen: ${a.nullen.join(', ')}`,
     ungesichert() && '* noch nicht als Datei gespeichert',
   ].filter(Boolean).join(' · ');

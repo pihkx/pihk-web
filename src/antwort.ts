@@ -47,7 +47,8 @@ export function liesZahl(text: string): number | null | 'falsch' {
 
 const oder = (a: string[]): string => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} oder ${a.at(-1)}`);
 
-export function beantworte(texte: Texte): Antwort {
+// projektFest: Wiederholer mit übernommenem Projekt, die Präsentation ist dann keine offene Größe
+export function beantworte(texte: Texte, projektFest = false): Antwort {
   const a: Antwort = {
     status: 'offen', satz: '', zusatz: '', hinweis: '', basis: null, mep: null, mepZaehlt: false, ergebnis: null,
   };
@@ -69,10 +70,10 @@ export function beantworte(texte: Texte): Antwort {
     return a;
   }
   const { t1, doku, praes, t22, t23, wiso } = wert;
-  if (t1 === null || doku === null || t22 === null || t23 === null || wiso === null) {
-    const fehlt = FELDER.filter((k) => k !== 'praes' && wert[k] === null);
+  if (t1 === null || doku === null || t22 === null || t23 === null || wiso === null || (projektFest && praes === null)) {
+    const fehlt = FELDER.filter((k) => (k !== 'praes' || projektFest) && wert[k] === null);
     a.satz = fehlt.length === 1 ? 'Noch eine Punktzahl fehlt' : `Noch ${fehlt.length} Punktzahlen fehlen`;
-    a.zusatz = `${fehlt.map((k) => FELDNAME[k]).join(', ')}. Präsentation und MEP dürfen offen bleiben.`;
+    a.zusatz = `${fehlt.map((k) => FELDNAME[k]).join(', ')}. ${projektFest ? 'Die MEP darf' : 'Präsentation und MEP dürfen'} offen bleiben.`;
     return a;
   }
 
@@ -83,6 +84,7 @@ export function beantworte(texte: Texte): Antwort {
   a.basis = { e, praesOffen: praes === null, ohneAb, karten, zulaessig };
   if (praes === null) ohnePraesentation(a, e, ohneAb, karten);
   else mitPraesentation(a, e, ohneAb, zulaessig);
+  if (projektFest && a.ergebnis && !a.mepZaehlt) a.zusatz = OHNE_PRAESENTATION[a.status];
   return a;
 }
 
@@ -91,6 +93,14 @@ export function eingetragen(a: Antwort): string {
   const praes = !a.basis || a.basis.praesOffen ? 'Präsentation offen' : `Präsentation ${a.basis.e.praes}`;
   return `${praes}, ${a.mep ? `MEP ${a.mep.punkte} in ${KURZ[a.mep.bereich]}` : 'keine MEP'}`;
 }
+
+// Zusatz, wenn die Präsentation feststeht: kein „nötig wären … Punkte in der Präsentation“
+const OHNE_PRAESENTATION: Record<Status, string> = {
+  offen: '',
+  bestanden: '',
+  mep: 'Ohne MEP nicht bestanden. Das Projekt ist übernommen und steht fest.',
+  nicht: 'Auch eine MEP mit 100 Punkten hilft nicht. Das Projekt ist übernommen und steht fest.',
+};
 
 // Präsentation noch offen: Wie viele Punkte braucht er denn?
 function ohnePraesentation(a: Antwort, e: Eingabe, ohneAb: number, karten: MepBereich[]): void {
