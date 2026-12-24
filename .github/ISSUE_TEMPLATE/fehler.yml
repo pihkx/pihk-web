@@ -5,6 +5,8 @@ body:
     attributes:
       value: |
         **Diese Meldung ist öffentlich.** Bitte keine Namen, Prüflingsnummern oder Dateien echter Prüflinge, auch nicht auf Bildern.
+
+        PIHK-Web wird freiwillig und unentgeltlich entwickelt. Hinweise sind willkommen, es besteht aber kein Anspruch auf Antwort, Fehlerbehebung, Weiterentwicklung oder Unterstützung.
   - type: textarea
     id: was
     attributes:

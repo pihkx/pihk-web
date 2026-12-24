@@ -25,7 +25,12 @@ Außerdem:
 - **Speichern:** Chrome und Edge überschreiben dieselbe Datei. Safari und Firefox legen jedes Mal einen neuen Download an.
 - **Privates Projekt,** kein Angebot der IHK. Maßgeblich ist immer die Niederschrift.
 
-Fehler oder Vorschläge gern als [Meldung](https://github.com/pihkx/pihk-web/issues/new/choose). Meldungen sind öffentlich, deshalb **bitte keine Daten echter Prüflinge**.
+## Fehler oder Vorschlag melden
+
+- **Ohne GitHub-Konto:** per E-Mail, der Link steht unten auf der [Seite](https://pihkx.github.io/pihk-web/#melden).
+- **Mit GitHub-Konto:** über das [Formular](https://github.com/pihkx/pihk-web/issues/new/choose). Die Meldung ist öffentlich.
+
+**Bitte keine Daten echter Prüflinge.** PIHK-Web wird freiwillig und unentgeltlich entwickelt. Hinweise sind willkommen, es besteht aber kein Anspruch auf Antwort, Fehlerbehebung, Weiterentwicklung oder Unterstützung.
 
 # Für Entwickler
 

@@ -16,6 +16,18 @@ export function warnung(p: Pruefung, geaendert: string): string {
   return n ? `Achtung, diese Fassung rechnet ${abweichung}. Nicht für Prüfungen verwenden.` : '';
 }
 
+// Vorbereitete E-Mail; eingetragene Punkte und Namen kommen bewusst nicht hinein
+export function meldung(browser: string): string {
+  const text = [
+    'Was ist aufgefallen? Was wäre richtig oder besser?', '', '',
+    'Punkte zum Nachstellen (Teil 1, Dokumentation, Präsentation, T22, T23, WiSo, MEP):', '', '',
+    'Bitte keine Namen, Nummern oder Dateien echter Prüflinge mitschicken.', '',
+    `Version: ${HERAUSGABE.name} ${version}`,
+    `Browser: ${browser}`,
+  ].join('\r\n');
+  return `mailto:${HERAUSGABE.kontakt}?subject=${encodeURIComponent(`${HERAUSGABE.name} ${version}: Fehler oder Vorschlag`)}&body=${encodeURIComponent(text)}`;
+}
+
 const setzeVerweis = (id: string, text: string, ziel: string): void => {
   const a = $<HTMLAnchorElement>(id);
   a.textContent = text;
@@ -46,6 +58,10 @@ export function zeigeKennung(): void {
     setzeVerweis(`${id}-mail`, HERAUSGABE.kontakt, `mailto:${HERAUSGABE.kontakt}`);
     $(`${id}-name`).textContent = HERAUSGABE.herausgeber;
   }
+  setzeVerweis('melden-mail', 'Per E-Mail', meldung(navigator.userAgent));
+  // Das Formular gibt es nur bei GitHub, eine andere Fassung kann woanders liegen
+  $('melden-github').hidden = !HERAUSGABE.quelltext.startsWith('https://github.com/');
+  setzeVerweis('melden-formular', 'Über GitHub', `${HERAUSGABE.quelltext}/issues/new/choose`);
   $('fingerabdruck').textContent = FINGERABDRUCK.slice(0, 12);
   $('fingerabdruck').title = FINGERABDRUCK;
 }

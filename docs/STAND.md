@@ -1,6 +1,8 @@
 # Stand
 
-24.12.2026, Version 1.0.0: Erste fertige Version. Impressum, Datenschutzhinweise, Infoblatt, README für Prüfer, Vorlage für Meldungen.
+24.12.2026, Version 1.0.1: Fehler und Vorschläge lassen sich von der Seite aus per E-Mail oder über GitHub melden, ohne Anspruch auf Reaktion.
+
+1.0.0: Erste fertige Version. Impressum, Datenschutzhinweise, Infoblatt, README für Prüfer, Vorlage für Meldungen.
 
 0.8.0: Eingetragene und simulierte Punkte sind getrennt: eigener Bereich „Was wäre, wenn?“, feste blaue Markierung für Eingetragenes, MEP-Feld unter der Klausur, Rechenweg zum Aufklappen.
 
