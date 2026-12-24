@@ -1,6 +1,8 @@
 # Stand
 
-24.12.2026, Version 0.4.1: „Nicht bestanden“ nennt, ab welcher Präsentation es mit und ohne MEP reichen würde; Simulation heißt „Angenommen“.
+24.12.2026, Version 0.5.0: Rechenweg als Abschreibvorlage für die gedruckte Niederschrift: von Hand einzutragende Werte rot, mit MEP überholte Werte gestrichen.
+
+0.4.1: „Nicht bestanden“ nennt, ab welcher Präsentation es mit und ohne MEP reichen würde; Simulation heißt „Angenommen“.
 
 0.4.0: Name, GPL-3.0, Selbsttest gegen PIHKX, Fingerabdruck.
 

@@ -714,3 +714,14 @@ footer {
 .fuss a {
   color: inherit;
 }
+
+/* Rechenweg: was von Hand in die Niederschrift kommt */
+.hand {
+  color: light-dark(#c62828, #ff8a80);
+  font-weight: 600;
+}
+#rechnung s,
+#weglegende s {
+  color: var(--leise);
+  font-weight: 400;
+}
