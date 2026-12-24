@@ -98,7 +98,12 @@ function zeigeFelder(texte: Texte, a: Antwort): void {
   for (const k of FELDER) {
     const v = liesZahl(texte.punkte[k]);
     $(k).classList.toggle('falsch', v === 'falsch');
-    $(`n-${k}`).textContent = v === 'falsch' ? '0 bis 100' : v !== null ? note(v) : k === 'praes' ? 'offen' : '';
+    const feld = $(`n-${k}`);
+    if (typeof v === 'number' && a.mepZaehlt && a.mep?.bereich === k) {
+      // Schriftliche Note gestrichen, darunter die Note, die mit MEP zählt
+      const punkte = a.ergebnis!.w[a.mep.bereich];
+      feld.innerHTML = `<s>${note(v)}</s><br><b>mit MEP: ${punkte}, ${note(punkte)}</b>`;
+    } else feld.textContent = v === 'falsch' ? '0 bis 100' : v !== null ? note(v) : k === 'praes' ? 'offen' : '';
   }
   const [, t22, t23] = FACHRICHTUNGEN[fach()];
   $('u-t22').textContent = t22;

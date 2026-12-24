@@ -1,6 +1,8 @@
 # Stand
 
-24.12.2026, Version 0.3.0: Speichern überschreibt dieselbe Datei (Chrome, Edge), Neuladen löscht nichts mehr.
+24.12.2026, Version 0.3.1: Unter dem Feld steht die schriftliche Note gestrichen und die Note mit MEP darunter.
+
+0.3.0: Speichern überschreibt dieselbe Datei (Chrome, Edge), Neuladen löscht nichts mehr.
 
 0.2.1: Simulation und eingetragene Punkte deutlich unterschieden.
 

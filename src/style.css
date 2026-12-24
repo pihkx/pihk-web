@@ -145,7 +145,7 @@ input.falsch {
   border-color: #d3261b !important;
 }
 .note {
-  min-height: 22px;
+  min-height: 42px; /* zwei Zeilen, damit beim Eintragen der MEP nichts springt */
   font-size: 14px;
   text-align: center;
 }

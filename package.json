@@ -1,7 +1,7 @@
 {
   "name": "pihk-web",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "PIHK-Web – Prüfungs-Simulator für Fachinformatiker-Abschlussprüfungen",
   "type": "module",
   "scripts": {
