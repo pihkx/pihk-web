@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { beantworte, eingetragen, FELDER, leereTexte, type Antwort } from './antwort';
+import { beantworte, eingetragen, FELDER, leereTexte, projektText, type Antwort } from './antwort';
 import type { MepBereich } from './rechner';
 import stil from './style.css?raw';
 
@@ -40,6 +40,14 @@ describe('Antwort', () => {
     expect(frage('48 50 48 45 52 51', undefined, true)).toMatchObject({ status: 'mep', satz: 'MEP in T22 möglich, nötig 62 Punkte' });
     for (const p of ['48 50 48 45 52 51', '48 50 60 45 52 51', '34 54 50 34 46 51']) expect(frage(p, undefined, true).zusatz).not.toContain('Fachgespräch');
     expect(frage('48 50 - 45 52 51', undefined, true)).toMatchObject({ satz: 'Noch eine Punktzahl fehlt', basis: null });
+    expect(frage('48 - - 45 52 51', undefined, true)).toMatchObject({ satz: 'Noch eine Punktzahl fehlt', zusatz: 'Projekt. Die MEP darf offen bleiben.' });
+    expect(frage('48 x x 45 52 51', undefined, true).zusatz).toBe('Projekt: nur ganze Punkte von 0 bis 100.');
+    expect(eingetragen(frage('48 50 48 45 52 51', undefined, true), true)).toBe('Projekt 49 (übernommen), keine MEP');
+  });
+  it('übernommenes Projekt: eine Zahl genügt und ergibt genau sich selbst', () => {
+    const t = (doku: string, praes: string) => projektText({ ...leereTexte(), punkte: { ...leereTexte().punkte, doku, praes } });
+    expect([t('50', '48'), t('50', ''), t('4', '4'), t('', '')]).toEqual(['49', '', '4', '']);
+    for (let p = 0; p <= 100; p++) expect(frage(`48 ${p} ${p} 45 52 51`, undefined, true).ergebnis!.w.projekt).toBe(p);
   });
   it('nennt, worauf der Rechenweg beruht', () => {
     expect(eingetragen(frage('34 54 50 34 46 51'))).toBe('Präsentation 50, keine MEP');

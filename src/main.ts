@@ -1,7 +1,7 @@
 // Oberfläche: Eingaben lesen, Antwort zeigen, Bedienung
 import { FACHRICHTUNGEN, type Fachrichtung } from './regeln';
 import { MEP_BEREICHE, mepAb, mepSpanne, note, type MepBereich } from './rechner';
-import { beantworte, eingetragen, FELDER, FELDNAME, KURZ, leereTexte, liesZahl, type Antwort, type Texte } from './antwort';
+import { beantworte, eingetragen, FELDER, FELDNAME, KURZ, leereTexte, liesZahl, projektText, type Antwort, type Texte } from './antwort';
 import { richteKarteEin, vergissKreuz, zeigeKarte } from './karte';
 import { richteStufenEin, vergissRegler, zeigeStufen } from './stufen';
 import { zeigeRechenweg } from './rechenweg';
@@ -21,8 +21,11 @@ const UNTERTITEL = {
 const eingabefeld = (id: string): string => `<input id="${id}" inputmode="numeric" autocomplete="off" maxlength="3">`;
 
 $('fach').innerHTML = Object.entries(FACHRICHTUNGEN).map(([k, f]) => `<option value="${k}">${f[0]}</option>`).join('');
+const punktefeld = (k: string, name: string, untertitel: string): string =>
+  `<label for="${k}"><b>${name}</b><span class="leise" id="u-${k}">${untertitel}</span>${eingabefeld(k)}<span class="note" id="n-${k}"></span></label>`;
+// „projekt“ ersetzt Dokumentation und Präsentation, wenn das Projekt übernommen ist
 $('punkte').innerHTML = FELDER.map(
-  (k) => `<label for="${k}"><b>${FELDNAME[k]}</b><span class="leise" id="u-${k}">${UNTERTITEL[k]}</span>${eingabefeld(k)}<span class="note" id="n-${k}"></span></label>`,
+  (k) => punktefeld(k, FELDNAME[k], UNTERTITEL[k]) + (k === 'praes' ? punktefeld('projekt', 'Projekt', 'übernommen, Punkte laut Niederschrift') : ''),
 ).join('');
 $('meps').innerHTML = MEP_BEREICHE.map(
   (k) => `<label class="mep" id="m-${k}" for="mep-${k}" hidden><span><strong id="a-${k}"></strong><span class="leise" id="b-${k}"></span></span>${eingabefeld(`mep-${k}`)}</label>`,
@@ -34,7 +37,7 @@ $('wdh-bereiche').innerHTML =
   '<span class="leise">Übernommen:</span>' +
   UEBERNOMMEN.map((k) => `<label for="wdh-${k}"><input type="checkbox" id="wdh-${k}">${UEBERNEHMBAR[k]}</label>`).join('');
 
-const eingaben = [...FELDER.map((k) => $(k)), ...MEP_BEREICHE.map((k) => $(`mep-${k}`))];
+const eingaben = [...FELDER.flatMap((k) => (k === 'praes' ? [$(k), $('projekt')] : [$(k)])), ...MEP_BEREICHE.map((k) => $(`mep-${k}`))];
 let aktuell = -1; // Index in der Liste, -1: kein Prüfling
 let ansicht: Ansicht | null = null; // null: passende Ansicht selbst wählen
 let letzteEingabe = '';
@@ -87,18 +90,18 @@ function zeige(): void {
   const fest = projektFest(liesWiederholung());
   $('wdh-bereiche').hidden = !$('wdh').checked;
   const a = beantworte(texte, fest);
-  $('fest').hidden = !fest || !a.basis;
-  if (fest && a.basis) $('fest').textContent = `Das Projekt ist übernommen, die Präsentation steht mit ${a.basis.e.praes} Punkten fest. Andere Präsentationswerte sind hier nur theoretisch.`;
+  zeigeProjektfeld(texte, fest);
   zeigeFelder(texte, a);
   $('antwort').dataset.s = a.status;
   if ($('satz').textContent !== a.satz) $('satz').textContent = a.satz; // Vorleseprogramme melden nur Änderungen
   $('zusatz').textContent = a.zusatz;
   $('hinweis').textContent = a.hinweis;
   zeigeStand(a);
-  zeigeSimulation(a);
+  $('simulation').hidden = fest; // ohne offene Präsentation gibt es nichts gegeneinander aufzutragen
+  if (!fest) zeigeSimulation(a);
   $('weg').hidden = !a.ergebnis;
   if (a.ergebnis && a.basis) zeigeRechenweg(a.basis.e, a.ergebnis, a.mepZaehlt ? a.mep : null, fest);
-  $('weggrundlage').textContent = `${eingetragen(a)}${a.mep && !a.mepZaehlt ? ' (nicht eingerechnet)' : ''}. Simulierte Werte zählen hier erst, wenn sie eingetragen sind.`;
+  $('weggrundlage').textContent = `${eingetragen(a, fest)}${a.mep && !a.mepZaehlt ? ' (nicht eingerechnet)' : ''}.${fest ? '' : ' Simulierte Werte zählen hier erst, wenn sie eingetragen sind.'}`;
   $('zurueck').hidden = !papierkorb;
   $('neu').textContent = geladen ? 'Ohne Prüfling rechnen' : 'Alles leeren';
   $('anlegen').textContent = !geladen && hatPunkte(texte) ? 'Eingaben als Prüfling übernehmen' : 'Neuer Prüfling';
@@ -109,6 +112,16 @@ function zeige(): void {
 // Zugriffe auf Dateien lassen sich nicht merken, nach dem Neuladen fragt Speichern einmal neu
 function merkeAlles(): void {
   merke({ liste: liste.map((p) => ({ ...p, zugriff: undefined })), aktuell, texte: lies(), fach: fach(), wiederholung: liesWiederholung() } satisfies Gemerkt);
+}
+
+function zeigeProjektfeld(texte: Texte, fest: boolean): void {
+  for (const k of ['doku', 'praes']) $(k).closest('label')!.hidden = fest;
+  $('projekt').closest('label')!.hidden = !fest;
+  const text = projektText(texte);
+  const v = liesZahl(text);
+  if ($('projekt').value !== text) $('projekt').value = text;
+  $('projekt').classList.toggle('falsch', v === 'falsch');
+  $('n-projekt').textContent = v === 'falsch' ? '0 bis 100' : v !== null ? note(v) : '';
 }
 
 function zeigeFelder(texte: Texte, a: Antwort): void {
@@ -186,6 +199,7 @@ for (const el of eingaben) {
   const mep = MEP_BEREICHE.find((k) => el.id === `mep-${k}`);
   el.addEventListener('focus', () => el.select());
   el.addEventListener('input', () => {
+    if (el.id === 'projekt') $('doku').value = $('praes').value = el.value;
     if (mep) {
       // MEP nur in einem Bereich
       if (el.value) for (const k of MEP_BEREICHE) if (k !== mep) $(`mep-${k}`).value = '';

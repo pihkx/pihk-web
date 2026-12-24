@@ -23,7 +23,9 @@ describe('Rechenweg als Vorlage für die Niederschrift', () => {
     for (const k of ['Teil 1', 'T23', 'WiSo']) expect(zeile(t, k)).not.toMatch(/hand|<s>/);
   });
   it('Wiederholer mit übernommenem Projekt: ohne MEP ist nichts einzutragen', () => {
-    expect(rechenwegTabelle(e, rechne(e), null, true)).not.toMatch(/hand|<s>/);
+    const t = rechenwegTabelle(e, rechne(e), null, true);
+    expect(t).not.toMatch(/hand|<s>/);
+    expect(zeile(t, 'Projekt')).toContain('<td></td><td class="z">49</td>');
   });
   it('Wiederholer mit übernommenem Projekt: mit MEP nur deren Zeile und die Summen', () => {
     const t = rechenwegTabelle(e, rechne(e, 't22', 62), { bereich: 't22', punkte: 62 }, true);

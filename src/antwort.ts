@@ -47,11 +47,21 @@ export function liesZahl(text: string): number | null | 'falsch' {
 
 const oder = (a: string[]): string => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} oder ${a.at(-1)}`);
 
+// Wiederholer mit übernommenem Projekt: Gedruckt ist oft nur die Projektpunktzahl, Dokumentation und
+// Präsentation sind leer. Eingetippt wird dann diese eine Zahl; sie steht in beiden Feldern, das ergibt genau sie.
+export function projektText(t: Texte): string {
+  const { doku, praes } = t.punkte;
+  if (doku.trim() === praes.trim()) return praes;
+  const [d, p] = [liesZahl(doku), liesZahl(praes)];
+  return typeof d === 'number' && typeof p === 'number' ? String(rechne({ t1: 0, doku: d, praes: p, t22: 0, t23: 0, wiso: 0 }).w.projekt) : '';
+}
+
 // projektFest: Wiederholer mit übernommenem Projekt, die Präsentation ist dann keine offene Größe
 export function beantworte(texte: Texte, projektFest = false): Antwort {
   const a: Antwort = {
     status: 'offen', satz: '', zusatz: '', hinweis: '', basis: null, mep: null, mepZaehlt: false, ergebnis: null,
   };
+  const namen = (felder: Feld[]): string[] => [...new Set(felder.map((k) => (projektFest && (k === 'doku' || k === 'praes') ? 'Projekt' : FELDNAME[k])))];
   const wert = {} as Record<Feld, number | null>;
   const falsch: Feld[] = [];
   for (const k of FELDER) {
@@ -66,14 +76,14 @@ export function beantworte(texte: Texte, projektFest = false): Antwort {
 
   if (falsch.length) {
     a.satz = 'Bitte Eingabe prüfen';
-    a.zusatz = `${falsch.map((k) => FELDNAME[k]).join(', ')}: nur ganze Punkte von 0 bis 100.`;
+    a.zusatz = `${namen(falsch).join(', ')}: nur ganze Punkte von 0 bis 100.`;
     return a;
   }
   const { t1, doku, praes, t22, t23, wiso } = wert;
   if (t1 === null || doku === null || t22 === null || t23 === null || wiso === null || (projektFest && praes === null)) {
-    const fehlt = FELDER.filter((k) => (k !== 'praes' || projektFest) && wert[k] === null);
+    const fehlt = namen(FELDER.filter((k) => (k !== 'praes' || projektFest) && wert[k] === null));
     a.satz = fehlt.length === 1 ? 'Noch eine Punktzahl fehlt' : `Noch ${fehlt.length} Punktzahlen fehlen`;
-    a.zusatz = `${fehlt.map((k) => FELDNAME[k]).join(', ')}. ${projektFest ? 'Die MEP darf' : 'Präsentation und MEP dürfen'} offen bleiben.`;
+    a.zusatz = `${fehlt.join(', ')}. ${projektFest ? 'Die MEP darf' : 'Präsentation und MEP dürfen'} offen bleiben.`;
     return a;
   }
 
@@ -89,8 +99,8 @@ export function beantworte(texte: Texte, projektFest = false): Antwort {
 }
 
 // "Präsentation 50, keine MEP": worauf Antwort und Rechenweg beruhen
-export function eingetragen(a: Antwort): string {
-  const praes = !a.basis || a.basis.praesOffen ? 'Präsentation offen' : `Präsentation ${a.basis.e.praes}`;
+export function eingetragen(a: Antwort, projektFest = false): string {
+  const praes = projektFest && a.ergebnis ? `Projekt ${a.ergebnis.w.projekt} (übernommen)` : !a.basis || a.basis.praesOffen ? 'Präsentation offen' : `Präsentation ${a.basis.e.praes}`;
   return `${praes}, ${a.mep ? `MEP ${a.mep.punkte} in ${KURZ[a.mep.bereich]}` : 'keine MEP'}`;
 }
 

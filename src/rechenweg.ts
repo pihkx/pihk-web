@@ -18,16 +18,16 @@ const ersetzt = (alt: string | number, neu: string | number, gedruckt: boolean, 
 export function rechenwegTabelle(e: Eingabe, r: Ergebnis, mep: { bereich: MepBereich; punkte: number } | null, projektGedruckt = false): string {
   const { gewicht: G, projekt: P, mep: M } = REGELN;
   const alt = rechne(e); // ohne MEP
-  const neu = (x: string | number): string => (projektGedruckt ? String(x) : rot(x));
   const zeile = ([name, wie, ...zahlen]: (string | number)[], fett = false): string =>
     `<tr${fett ? ' class="fett"' : ''}><td>${name}</td><td>${wie}</td>${zahlen.map((z) => `<td class="z">${z}</td>`).join('')}</tr>`;
 
   const bereiche = (['t1', 't22', 't23', 'wiso', 'projekt'] as const).map((k) => {
     const punkte = r.w[k];
-    if (k === 'projekt') {
+    // Übernommen: Gedruckt ist nur die Projektpunktzahl, Dokumentation und Präsentation bleiben leer
+    if (k === 'projekt' && !projektGedruckt) {
       const teiler = P.doku + P.praes;
       const exakt = komma((e.doku * P.doku + e.praes * P.praes) / teiler);
-      return zeile([NAME[k], `(${neu(e.doku)} × ${P.doku} + ${neu(e.praes)} × ${P.praes}) : ${teiler} = ${neu(exakt)}`, neu(punkte), `× ${G[k]}`, neu(punkte * G[k])]);
+      return zeile([NAME[k], `(${rot(e.doku)} × ${P.doku} + ${rot(e.praes)} × ${P.praes}) : ${teiler} = ${rot(exakt)}`, rot(punkte), `× ${G[k]}`, rot(punkte * G[k])]);
     }
     if (mep && k === mep.bereich) {
       const teiler = M.schriftlich + M.muendlich;
