@@ -91,7 +91,7 @@ function zeigeTabelle(e: Eingabe, karten: MepBereich[], ohneAb: number): void {
   for (let p = 0; p <= 100; p++) {
     const ohne = ohneAb >= 0 && p >= ohneAb;
     const werte = flaechen.map((f) => f.mepAb[p]!);
-    const letzte = reihen.at(-1);
+    const letzte = reihen[reihen.length - 1];
     if (letzte && letzte.ohne === ohne && letzte.mep.join() === werte.join()) letzte.bis = p;
     else reihen.push({ von: p, bis: p, ohne, mep: werte });
   }

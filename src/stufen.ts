@@ -38,7 +38,7 @@ export function zeigeStufen(a: Antwort): void {
 
   const zonen: { art: Art; von: number; bis: number }[] = [];
   for (const s of stufen) {
-    const letzte = zonen.at(-1);
+    const letzte = zonen[zonen.length - 1];
     if (letzte?.art === s.art) letzte.bis = s.praes;
     else zonen.push({ art: s.art, von: s.praes, bis: s.praes });
   }

@@ -38,7 +38,7 @@ function lesePunkte(v: unknown, name: string): number | null {
 }
 
 function leseUebernommen(k: unknown): Uebernommen {
-  if (!Object.hasOwn(BEREICHE, text(k))) throw new Error(`unbekannter übernommener Bereich „${String(k)}“`);
+  if (!Object.prototype.hasOwnProperty.call(BEREICHE, text(k))) throw new Error(`unbekannter übernommener Bereich „${String(k)}“`);
   return BEREICHE[text(k)]!;
 }
 
@@ -53,7 +53,7 @@ export function liesPruefling(inhalt: string): Prueflingsdatei {
   if (o?.format !== 'pihkx-pruefling') throw new Error('keine Prüflingsdatei von PIHKX');
   if (typeof o.version !== 'number' || o.version > 1) throw new Error(`unbekanntes Dateiformat (${String(o.version)})`);
   const fach = text(o.regelwerk).replace(/-2020$/, '');
-  if (!/-2020$/.test(text(o.regelwerk)) || !Object.hasOwn(FACHRICHTUNGEN, fach)) throw new Error(`unbekannte Fachrichtung „${text(o.regelwerk)}“`);
+  if (!/-2020$/.test(text(o.regelwerk)) || !Object.prototype.hasOwnProperty.call(FACHRICHTUNGEN, fach)) throw new Error(`unbekannte Fachrichtung „${text(o.regelwerk)}“`);
 
   // In Dateien von PIHKX gilt eine 0 als offen, in eigenen Dateien ist sie eine echte 0.
   const nullIstOffen = !text(o.programm).startsWith(PROGRAMM);
@@ -77,7 +77,7 @@ export function liesPruefling(inhalt: string): Prueflingsdatei {
   let mep: Prueflingsdatei['mep'] = null;
   const m = alsObjekt(o.mep);
   if (m) {
-    const bereich = Object.hasOwn(MEP, text(m.bereich)) ? MEP[text(m.bereich)] : undefined;
+    const bereich = Object.prototype.hasOwnProperty.call(MEP, text(m.bereich)) ? MEP[text(m.bereich)] : undefined;
     if (!bereich) throw new Error('unbekannter Bereich der Ergänzungsprüfung');
     mep = { bereich, punkte: lesePunkte(m.punkte, 'Ergänzungsprüfung') };
   }

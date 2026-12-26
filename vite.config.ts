@@ -32,6 +32,8 @@ export default defineConfig({
   base: './',
   plugins: [sperre],
   define: { __KERN__: JSON.stringify(kern.digest('hex')) },
-  build: { assetsInlineLimit: 0 },
+  // Ältester unterstützter Browser. Übersetzt nur Schreibweisen; fehlende Funktionen meldet
+  // die Typprüfung, deshalb steht in tsconfig.json bei lib ES2021 (Safari 14.1 kennt noch kein .at())
+  build: { assetsInlineLimit: 0, target: ['safari14.1', 'chrome111', 'edge111', 'firefox114'] },
   test: { css: true }, // ein Test liest style.css
 });

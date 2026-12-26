@@ -45,7 +45,7 @@ export function liesZahl(text: string): number | null | 'falsch' {
   return /^\d+$/.test(t) && Number(t) <= 100 ? Number(t) : 'falsch';
 }
 
-const oder = (a: string[]): string => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} oder ${a.at(-1)}`);
+const oder = (a: string[]): string => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} oder ${a[a.length - 1]}`);
 
 // Wiederholer mit übernommenem Projekt: Gedruckt ist oft nur die Projektpunktzahl, Dokumentation und
 // Präsentation sind leer. Eingetippt wird dann diese eine Zahl; sie steht in beiden Feldern, das ergibt genau sie.

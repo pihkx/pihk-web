@@ -352,7 +352,9 @@ $('entfernen').addEventListener('click', () => {
   setze(leereTexte(), fach(), -1, null);
 });
 addEventListener('beforeunload', (ev) => {
-  if (ungesichert()) ev.preventDefault(); // Der Browser fragt nach, bevor Eingaben verloren gehen
+  if (!ungesichert()) return;
+  ev.preventDefault(); // Der Browser fragt nach, bevor Eingaben verloren gehen
+  ev.returnValue = true; // dasselbe für ältere Browser
 });
 
 // ---- Beispiele, nur beim Entwickeln ----

@@ -127,6 +127,20 @@ select:hover {
   grid-row: span 4;
   grid-template-rows: subgrid;
 }
+/* Ältere Browser ohne subgrid (Safari vor 16, Chrome vor 117): feste Höhe für den Untertitel */
+@supports not (grid-template-rows: subgrid) {
+  .spalte {
+    grid-row: auto;
+    align-content: start;
+  }
+  .spalte > label:first-child {
+    grid-row: auto;
+    align-content: start;
+  }
+  .spalte > label:first-child > .leise {
+    min-height: 63px; /* drei Zeilen */
+  }
+}
 .punkte b {
   font-weight: 600;
 }

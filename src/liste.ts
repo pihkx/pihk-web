@@ -45,7 +45,7 @@ function alsTexte(p: Prueflingsdatei): Texte {
 
 // Neuer Prüfling; Rückgabe: Index in der Liste
 export function legeAn(fach: Fachrichtung, texte: Texte, wiederholung: Uebernommen[] | null): number {
-  const datum = liste.at(-1)?.datum || heute(); // meist derselbe Prüfungstag
+  const datum = liste[liste.length - 1]?.datum || heute(); // meist derselbe Prüfungstag
   liste.push({ datei: '', name: '', nummer: '', datum, fach, texte, wiederholung, angaben: { mep: null, nullen: [], roh: {} }, gesichert: '' });
   return liste.length - 1;
 }

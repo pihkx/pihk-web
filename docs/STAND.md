@@ -1,6 +1,8 @@
 # Stand
 
-24.12.2026, Version 1.1.0: Zwei Ampeln in der Simulation, „Ohne MEP“ und „Mit MEP“, machen die Bestehensgrenze sofort sichtbar.
+26.12.2026, Version 1.1.1: Läuft auch in älteren Browsern ab Safari 14.1. Vorher brach dort die Anzeige ab, Rechenweg, „Eintragen“, „Neuer Prüfling“ und „Dateien laden“ fielen aus.
+
+1.1.0: Zwei Ampeln in der Simulation, „Ohne MEP“ und „Mit MEP“, machen die Bestehensgrenze sofort sichtbar.
 
 1.0.1: Fehler und Vorschläge lassen sich von der Seite aus per E-Mail oder über GitHub melden, ohne Anspruch auf Reaktion.
 
@@ -41,6 +43,7 @@
 - Eingaben werden je Browser-Tab gemerkt (`sessionStorage`), also auch Namen. Mit dem Schließen des Tabs verwirft der Browser sie. Dauerhaft liegt nichts im Browser.
 - Ist schon ohne MEP bestanden, wird eine abgelegte MEP nicht eingerechnet (wie PIHKX).
 - Die gebaute Seite verbietet dem Browser jede Verbindung nach draußen (Content-Security-Policy in `vite.config.ts`).
+- Älteste unterstützte Browser: Safari 14.1, Chrome und Edge 111, Firefox 114 (`build.target` in `vite.config.ts`). Vite übersetzt nur Schreibweisen. Zu neue JavaScript-Funktionen wie `.at()` oder `Object.hasOwn` meldet `npm run build`, weil in `tsconfig.json` bei `lib` ES2021 steht; das nicht hochsetzen.
 - Beispiele sind nur bei `npm run dev` sichtbar.
 
 - Hosting: GitHub Pages, https://pihkx.github.io/pihk-web/. Jeder Push auf `main` veröffentlicht, aber nur, wenn alle Tests bestehen (`.github/workflows/ci.yml`).
